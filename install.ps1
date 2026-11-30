@@ -56,7 +56,7 @@ if ($Lite) {
     else { & $vpy -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu }
   }
   Say "Installing AudioLayer + AI model packages"; & $vpy -m pip install -q -e ".[ml]"
-  Say "Downloading model weights (~550 MB, once)"
+  Say "Downloading model weights (~575 MB, once)"
   & $al models download
   if ($LASTEXITCODE -ne 0) { Write-Host "Model download failed — it will be retried on first use." }
 }

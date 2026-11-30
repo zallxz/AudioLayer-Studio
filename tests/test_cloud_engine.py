@@ -104,3 +104,14 @@ def test_mirror_download_joins_parts_and_verifies(tmp_path: Path, monkeypatch):
     with pytest.raises(registry.ModelUnavailable):
         registry.ensure_weights(bad, tmp_path, allow_download=True)
     assert not (tmp_path / "t2" / "m.onnx").exists()
+
+
+def test_separator_selection(settings, monkeypatch):
+    """MRX (MIT) is the default; htdemucs only on explicit request."""
+    monkeypatch.setattr(components, "deps_available", lambda spec: False)
+    monkeypatch.setattr(components, "_has", lambda mod: mod == "onnxruntime")
+    assert components.build_components(settings).separator.name == "mrx-cocktail-fork-onnx"
+    hy = components.build_components(replace(settings, separator="hybrid"))
+    assert hy.separator.name.startswith("hybrid") and any("licence" in n for n in hy.notes)
+    assert components.build_components(replace(settings, separator="demucs")).separator.name == "demucs-htdemucs-onnx"
+    assert components.build_components(replace(settings, separator="none")).separator is None

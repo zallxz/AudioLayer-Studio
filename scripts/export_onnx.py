@@ -7,13 +7,16 @@ Produces:
   panns_cnn14_sed.onnx   PANNs Cnn14_DecisionLevelMax, waveform(32 kHz) -> framewise probabilities
   htdemucs_core.onnx     Demucs htdemucs network for one 343980-sample segment; STFT/iSTFT are done
                          in numpy by audiolayer.separation.demucs_onnx (ONNX has no complex iSTFT)
+  mrx_core.onnx          MERL MRX (dialogue/music/effects) between its STFTs: magnitudes at 1024/2048/8192
+                         -> masks; STFTs in numpy by audiolayer.separation.mrx_sep
+
+    python scripts/export_onnx.py OUT_DIR --only mrx --mrx-checkpoint PATH.pth
 Weights are stored as float16 and cast to float32 inside the graph (half the download, fp32 math).
 Requires the `ml` extra plus `onnx`.
 """
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -115,9 +118,39 @@ class DemucsCore(torch.nn.Module):
         return x, xt
 
 
+def export_mrx(out: Path, checkpoint: Path) -> None:
+    from audiolayer.models.mrx_model import MRX, MrxCore
+
+    m = MRX().eval()
+    m.load_state_dict(torch.load(str(checkpoint), map_location="cpu", weights_only=True))
+    core = MrxCore(m).eval()
+    T = 400
+    mags = tuple(torch.rand(1, n // 2 + 1, T) for n in (1024, 2048, 8192))
+    names = ["mag_1024", "mag_2048", "mag_8192"]
+    outs = ["mask_1024", "mask_2048", "mask_8192"]
+    dyn = {k: {0: "b", 2: "t"} for k in names} | {k: {0: "b", 3: "t"} for k in outs}
+    tmp = out / "_mrx_fp32.onnx"
+    with torch.no_grad():
+        torch.onnx.export(core, mags, str(tmp), input_names=names, output_names=outs, dynamic_axes=dyn,
+                          opset_version=17, dynamo=False)
+    fp16_storage(tmp, out / "mrx_core.onnx")
+    tmp.unlink()
+
+
 def main() -> None:
-    out = Path(sys.argv[1])
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--only", choices=["all", "mrx"], default="all")
+    ap.add_argument("--mrx-checkpoint", help="MERL MRX .pth (cocktail-fork-separation/checkpoints)")
+    a = ap.parse_args()
+    out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.mrx_checkpoint:
+        export_mrx(out, Path(a.mrx_checkpoint))
+    if a.only == "mrx":
+        return
     from audiolayer.models.panns_cnn14 import Cnn14DecisionLevelMax
 
     ck = torch.load(str(Path.home() / ".cache/audiolayer/panns/Cnn14_DecisionLevelMax_mAP=0.385.pth"),

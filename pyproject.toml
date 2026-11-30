@@ -18,7 +18,6 @@ dependencies = [
   "numpy>=1.26",
   "scipy>=1.11",
   "soundfile>=0.12",
-  "noisereduce>=3.0",
   "mcp>=2.3,<3",
 ]
 
@@ -69,6 +68,7 @@ ignore = ["S101", "S603", "S607", "B008", "S311"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S", "B"]
+"backend/audiolayer/models/mrx_model.py" = ["UP", "B905"]  # vendored MERL code kept as upstream
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]
@@ -78,6 +78,10 @@ mypy_path = "backend"
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = false
+
+[[tool.mypy.overrides]]
+module = "audiolayer.models.mrx_model"  # vendored MERL code, kept as upstream
+ignore_errors = true
 
 [tool.ruff.lint.isort]
 known-first-party = ["audiolayer", "bench"]

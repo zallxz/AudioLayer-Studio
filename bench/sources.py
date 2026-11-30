@@ -37,6 +37,16 @@ FSD = "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/{path}"
 INCOMPETECH = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/{title}.mp3"
 
 SPEECH_LANGS = {"id_id": 24, "en_us": 24}
+SOURCES_VERSION = 3  # v2+: utterances that carry mains hum are skipped (15 of the first 24 Indonesian ones did)
+
+
+def has_mains_hum(x: np.ndarray) -> bool:
+    """True if a recording carries a steady 50/60 Hz mains line (the same test AudioLayer uses)."""
+    from audiolayer.audio.quality import mains_hum
+
+    return mains_hum(x, SR) is not None
+
+
 MUSIC_TITLES = [
     "Comfortable Mystery 4", "Clean Soul", "Dreamy Flashback", "Long Note Four", "Meditation Impromptu 01",
     "Investigations", "Lightless Dawn", "Peaceful Desolation", "Carefree", "Wallpaper", "Inspired",
@@ -99,8 +109,11 @@ def fetch_speech(meta: list[dict[str, Any]]) -> None:
                         continue
                     seen.add(rows[name][0])  # FLEURS repeats a sentence with several speakers — keep one
                     b = tf.extractfile(m).read()  # type: ignore[union-attr]
+                    x = _to48k_mono(b)
+                    if has_mains_hum(x):
+                        continue  # the dialogue stem must be clean, or "removing hum" is scored as damage
                     out = CACHE / "speech" / lang / name
-                    _save(out, _to48k_mono(b))
+                    _save(out, x)
                     meta.append({"kind": "speech", "lang": lang, "file": str(out.relative_to(CACHE)), "sha256": _sha(b),
                                  "text": rows[name][2], "source": "FLEURS (google/fleurs)", "license": "CC BY 4.0",
                                  "attribution": f"FLEURS {lang} test/{name}, Google, CC BY 4.0"})
@@ -152,14 +165,25 @@ def fetch_sfx(meta: list[dict[str, Any]]) -> None:
 def ensure_sources(force: bool = False) -> list[dict[str, Any]]:
     """Fetch everything once; later calls read the cached ``sources.json``."""
     idx = CACHE / "sources.json"
+    old: list[dict[str, Any]] = []
     if idx.exists() and not force:
-        return json.loads(idx.read_text())
+        d = json.loads(idx.read_text())
+        if isinstance(d, dict) and d.get("version") == SOURCES_VERSION:
+            return list(d["files"])
+        old = d if isinstance(d, list) else list(d.get("files", []))  # older cache: refresh speech only
     meta: list[dict[str, Any]] = []
-    fetch_speech(meta)
-    fetch_music(meta)
-    fetch_sfx(meta)
+    if old:
+        import shutil
+
+        shutil.rmtree(CACHE / "speech", ignore_errors=True)
+        fetch_speech(meta)
+        meta += [m for m in old if m["kind"] != "speech"]
+    else:
+        fetch_speech(meta)
+        fetch_music(meta)
+        fetch_sfx(meta)
     CACHE.mkdir(parents=True, exist_ok=True)
-    idx.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    idx.write_text(json.dumps({"version": SOURCES_VERSION, "files": meta}, indent=1, ensure_ascii=False))
     return meta
 
 

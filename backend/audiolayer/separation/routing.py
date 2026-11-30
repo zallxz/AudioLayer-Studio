@@ -1,9 +1,9 @@
 """Build the four category *streams* from separator output + classifier evidence.
 
-    voice  = clean(vocals)        · (1 − w_sing)
-    music  = clean(accompaniment) · w_mus  +  clean(vocals) · w_sing
-    fx     = clean(accompaniment) · (1 − w_mus)
-    noise  = (vocals − clean(vocals)) + (accompaniment − clean(accompaniment))
+    voice  = vocals        · (1 − w_sing)
+    music  = accompaniment · w_mus  +  vocals · w_sing
+    fx     = accompaniment · (1 − w_mus)
+    noise  = master − denoised master   (``denoise.clean_master``; the separator ran on the denoised master)
 
 so ``voice + music + fx + noise == master`` exactly. ``w_sing`` / ``w_mus`` are smooth
 time weights from the classifier run on the separated signals.
@@ -104,7 +104,7 @@ def interp(track: np.ndarray, hop: float, start: int, n: int, sr: int) -> np.nda
 
 def build_streams(
     vocals: Path, accomp: Path, out_dir: Path, w: dict[str, np.ndarray], hop: float,
-    clean: Callable[[np.ndarray], np.ndarray] | None, *, block_s: float = 30.0,
+    noise_src: Path | None, *, block_s: float = 30.0,
     on_progress: Callable[[float], None] | None = None, check_cancel: Callable[[], None] | None = None,
 ) -> dict[str, Path]:
     sr, ch, n = aio.info(vocals)
@@ -118,15 +118,11 @@ def build_streams(
                 check_cancel()
             s1 = min(n, s0 + block)
             a, b = max(0, s0 - ctx), min(n, s1 + ctx)
-            v = aio.read_range(vocals, a, b)
-            acc = aio.read_range(accomp, a, b)
-            if clean is not None:
-                vc, ac = clean(v), clean(acc)
-            else:
-                vc, ac = v, acc
+            vc = aio.read_range(vocals, a, b)
+            ac = aio.read_range(accomp, a, b)
             ac_full = ac
             sl = slice(s0 - a, s1 - a)
-            v, acc, vc, ac = v[sl], acc[sl], vc[sl], ac[sl]
+            vc, ac = vc[sl], ac[sl]
             m = s1 - s0
             ws = interp(w["w_sing"], hop, s0, m, sr)[:, None]
             wm = interp(w["w_mus"], hop, s0, m, sr)[:, None]
@@ -141,7 +137,46 @@ def build_streams(
             writers["voice"].write(vc * (1 - ws))
             writers["music"].write(ac - fx + vc * ws)
             writers["fx"].write(fx)
-            writers["noise"].write((v - vc) + (acc - ac))
+            writers["noise"].write(aio.read_range(noise_src, s0, s1) if noise_src is not None else np.zeros_like(vc))
+            if on_progress:
+                on_progress(s1 / n)
+    finally:
+        for wr in writers.values():
+            wr.close()
+    return paths
+
+
+def build_streams_dme(
+    speech: Path, music: Path, sfx: Path, out_dir: Path, w: dict[str, np.ndarray], hop: float,
+    noise_src: Path | None, *, block_s: float = 30.0,
+    on_progress: Callable[[float], None] | None = None, check_cancel: Callable[[], None] | None = None,
+) -> dict[str, Path]:
+    """Streams from a dialogue/music/effects separator (MRX):
+
+        voice = speech · (1 − w_sing)
+        music = music + speech · w_sing        (singing belongs to the music)
+        fx    = sfx
+        noise = noise_src  (master − denoised master, see ``denoise.clean_master``), or silence
+
+    The separator already split music from effects (no time-weight guess or REPET-SIM mask), and it ran on
+    the denoised master, so ``voice + music + fx + noise == master`` exactly.
+    """
+    sr, ch, n = aio.info(speech)
+    paths = {k: out_dir / f"{k}.wav" for k in ("voice", "music", "fx", "noise")}
+    writers = {k: aio.open_writer(p, sr, ch) for k, p in paths.items()}
+    block = int(block_s * sr)
+    try:
+        for s0 in range(0, n, block):
+            if check_cancel:
+                check_cancel()
+            s1 = min(n, s0 + block)
+            sp, mu, fx = (aio.read_range(f, s0, s1) for f in (speech, music, sfx))
+            nz = aio.read_range(noise_src, s0, s1) if noise_src is not None else np.zeros_like(sp)
+            ws = interp(w["w_sing"], hop, s0, s1 - s0, sr)[:, None]
+            writers["voice"].write(sp * (1 - ws))
+            writers["music"].write(mu + sp * ws)
+            writers["fx"].write(fx)
+            writers["noise"].write(nz)
             if on_progress:
                 on_progress(s1 / n)
     finally:

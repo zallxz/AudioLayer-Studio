@@ -21,7 +21,7 @@ a cleaned mix, the video with replaced audio, and metadata for your editor.
 
 > 📊 **Measured accuracy:** [docs/BENCHMARK.md](docs/BENCHMARK.md) — scored on [AudioLayer Bench](bench/README.md), 24 scenes with ground-truth stems.
 >
-> ⚖️ **Licences:** PANNs weights are CC BY 4.0 (credit required) and htdemucs weights have no clear licence — see [MODELS.md](docs/MODELS.md#licenses-and-commercial-use) before commercial use.
+> ⚖️ **Licences:** the default models allow commercial use (MRX MIT, Whisper MIT, PANNs CC BY 4.0 with credit). The optional htdemucs modes do not have a clear licence — see [MODELS.md](docs/MODELS.md#licenses-and-commercial-use).
 
 > Status: working end-to-end MVP (v0.1). What works, what needs model downloads and what is still
 > limited is listed explicitly in [Limitations](#limitations) and [docs/MODELS.md](docs/MODELS.md).
@@ -42,9 +42,9 @@ a cleaned mix, the video with replaced audio, and metadata for your editor.
   transparent BGM-vs-Music rule you can override.
 - **Speech** – Whisper transcription with timestamps (SRT export) and an **intelligibility score** that
   flags AI "gibberish" dialogue.
-- **Source separation** – Demucs v4 (vocals/accompaniment) + classifier-guided routing into
-  voice / music / effects streams + a noise chain built only for measured noise. Streams sum back to the
-  original exactly, so removal is non-destructive and reversible.
+- **Source separation** – MERL MRX (MIT) splits dialogue, music and effects in one pass, after a noise
+  stage (mains-hum cancellation, Wiener filter for hiss, rumble high-pass) that runs only for measured
+  noise. Streams sum back to the original exactly, so removal is non-destructive and reversible.
 - **Selective removal** – remove any combination of categories, mute or isolate single segments, presets
   (*Remove all music*, *Dialogue only*, *Music & Effects*, *Mute gibberish*, *Remove noise/SFX*), undo/redo.
 - **Interactive timeline** – waveform, colour-coded category lanes, zoom, seek, segment inspector,
@@ -78,10 +78,11 @@ frontend (`frontend/`). Details and diagrams: [docs/ARCHITECTURE.md](docs/ARCHIT
 
 | Role | Default model | License | Install |
 |---|---|---|---|
-| Sound event detection | PANNs CNN14 (framewise, 527 AudioSet classes) | MIT | `ml` extra; weights ~312 MB on first use |
-| Separation | Demucs v4 `htdemucs` | MIT | `ml` extra; weights ~84 MB on first use |
+| Sound event detection | PANNs CNN14 (framewise, 527 AudioSet classes) | code MIT, weights CC BY 4.0 (credit) | `ml` extra; weights ~312 MB on first use |
+| Separation | MERL MRX (dialogue / music / effects) | MIT (code + checkpoint) | `ml` extra; weights ~117 MB on first use |
 | Speech recognition | faster-whisper `base` | MIT | `ml` extra; weights ~145 MB on first use |
-| Noise reduction | scipy filters + noisereduce | BSD / MIT | core |
+| Noise removal | hum cancellation + Wiener filter (scipy) | BSD | core |
+| Optional: best dialogue vs music | `AUDIOLAYER_SEPARATOR=hybrid` (htdemucs voice + MRX) | htdemucs weights: **no clear licence** | `ml` or `cloud` extra |
 | Fallback classifier | DSP heuristic (low accuracy, flagged) | Apache-2.0 | core |
 
 Why these, alternatives, hardware numbers and **measured** separation quality: [docs/MODELS.md](docs/MODELS.md).
@@ -145,7 +146,7 @@ cp .env.example .env               # optional; edit paths/limits
 Weights download automatically on first analysis. To fetch them up-front (or for offline machines):
 
 ```bash
-python scripts/download_models.py            # PANNs + Demucs + Whisper (~550 MB)
+python scripts/download_models.py            # PANNs + MRX + Whisper (~575 MB)
 python scripts/download_models.py --list     # status, sizes, licenses
 ```
 
@@ -257,18 +258,18 @@ AudioLayer has two engines:
 | `torch` | `pip install -e ".[ml]"` (PyTorch, ≈2.5 GB) | your own computer / server, GPU acceleration |
 | `onnx` ("cloud") | `pip install "audiolayer-studio[cloud] @ https://github.com/zallxz/AudioLayer-Studio/archive/refs/heads/main.zip"` (≈300 MB, PyPI only) | Claude's code-execution sandbox, small machines, CPU-only servers |
 
-The cloud engine runs the same models (PANNs, Demucs htdemucs, Whisper) through ONNX Runtime and
-CTranslate2; model weights (≈400 MB) download from this repository's
+The cloud engine runs the same models (PANNs, MRX, Whisper) through ONNX Runtime and
+CTranslate2; model weights (≈370 MB) download from this repository's
 [`model-weights`](https://github.com/zallxz/AudioLayer-Studio/tree/model-weights) branch with SHA-256
 checks, and FFmpeg comes from the `imageio-ffmpeg` wheel if the machine has none — so it needs only
 PyPI + GitHub access. `AUDIOLAYER_ENGINE=auto` (default) picks `torch` when PyTorch is installed,
-otherwise `onnx`. On the demo scene the ONNX engine measured +7.6 dB dialogue SI-SDR improvement
-(PyTorch path: +6.6 dB; the difference comes from segment overlap handling, not the network).
+otherwise `onnx`. Both engines give the same results (ONNX vs PyTorch agreement 65–75 dB for MRX, 3e-7 for
+PANNs); measured accuracy: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 With the [skill](skills/audiolayer/SKILL.md) installed in the Claude app (and *Code execution* enabled
 with network access to PyPI and GitHub), the user just uploads a clip and types `/audiolayer`: Claude installs the cloud
 engine in its sandbox, runs `audiolayer analyze`, shows what it found, asks which layers to remove,
-runs `audiolayer clean --project …` and returns the files. Processing takes ≈1.5–2× the clip length;
+runs `audiolayer clean --project …` and returns the files. Analysis takes ≈0.7–1× the clip length;
 upload limits of the app apply, so it suits short generated clips best.
 
 ### Claude skill
@@ -298,11 +299,11 @@ Stems (before loudness normalisation) sum back to the original audio.
 
 Stated plainly, because over-promising separation helps nobody:
 
-- **Music vs. effects that overlap in time are not cleanly separable** with the current models. Demucs
-  separates *voice* from *everything else*; inside the non-voice part, music and effects are split by
-  classifier time-weights plus a REPET-SIM soft mask in effect regions. Overlapping segments are flagged
-  `overlaps_music_split_estimated`. A cinematic dialogue/music/effects model (e.g. Bandit on DnR) would
-  improve this and fits the `Separator` interface.
+- **Separation is good, not perfect.** MRX (2022) is the strongest dialogue/music/effects model we found
+  with commercially usable weights; it separates dialogue from music 3–8 dB *less* cleanly than htdemucs
+  (whose weights have no clear licence — opt in with `AUDIOLAYER_SEPARATOR=hybrid` if that is acceptable
+  for you). Effects that play over music bleed a little into each other; such segments are flagged
+  `overlaps_music`. Numbers: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 - **Percussive or tonal sound effects** (synthetic hits, risers) are often classified as music.
 - **BGM vs. foreground Music** is a role, not an acoustic property — it is decided by a rule and flagged
   when uncertain; correct it in the inspector.
@@ -337,7 +338,8 @@ Stated plainly, because over-promising separation helps nobody:
 pip install -e ".[ml,dev]"
 ruff check backend tests scripts && mypy
 pytest -q                     # fast suite: synthetic audio + test doubles, no weights needed
-pytest -q -m models -s        # real PANNs + Demucs + Whisper on a ground-truth scene (downloads weights)
+pytest -q -m models -s        # real models on a ground-truth scene (downloads weights)
+python -m bench.run           # AudioLayer Bench: accuracy on 24 scenes with ground-truth stems
 cd frontend && npm run build  # type-check + build
 ```
 
@@ -352,6 +354,7 @@ their measured quality.
 
 Code: [Apache-2.0](LICENSE). Vendored PANNs inference code: MIT (Qiuqiang Kong). The AudioSet label list
 (`backend/audiolayer/models/data/audioset_labels.csv`) is from Google's AudioSet ontology, CC BY 4.0.
-Model weights are downloaded from their authors and keep their own licenses (PANNs MIT, Demucs MIT,
-Whisper MIT) — check them before commercial use. Demo audio fetched by `make_demo_media.py` is not
+Vendored MRX model code: MIT (MERL). Model weights are downloaded from their authors and keep their own
+licenses (PANNs CC BY 4.0 — credit required; MRX MIT; Whisper MIT; htdemucs, only in the opt-in modes: no
+clear licence) — see [docs/MODELS.md](docs/MODELS.md#licenses-and-commercial-use). Demo audio fetched by `make_demo_media.py` is not
 redistributed (LibriSpeech CC BY 4.0, Kevin MacLeod CC BY, freesound CC BY).

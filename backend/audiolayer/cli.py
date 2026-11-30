@@ -103,8 +103,10 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         detail += f", device: {resolve_device(s.device)}"
     line(engine != "none", "AI engine", detail)
     ok &= engine != "none"
-    relevant = {"torch": {"panns", "demucs", "faster-whisper", "noisereduce"},
-                "onnx": {"panns-onnx", "demucs-onnx", "faster-whisper", "noisereduce"}}.get(engine, {"noisereduce"})
+    sep_key = {"torch": "demucs" if s.separator == "demucs" else "mrx",
+               "onnx": "demucs-onnx" if s.separator == "demucs" else "mrx-onnx"}.get(engine)
+    relevant = {"torch": {"panns", sep_key, "faster-whisper", "denoise"},
+                "onnx": {"panns-onnx", sep_key, "faster-whisper", "denoise"}}.get(engine, {"denoise"})
     for m in status(s.model_dir):
         if m["key"] not in relevant:
             continue

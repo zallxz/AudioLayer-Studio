@@ -46,7 +46,7 @@ class Settings:
     max_duration_s: float = 1800.0
     engine: str = "auto"  # auto | torch | onnx  (onnx = torch-free "cloud" engine)
     classifier: str = "auto"  # panns | heuristic | auto
-    separator: str = "auto"  # demucs | none | auto
+    separator: str = "auto"  # auto (= mrx) | mrx | hybrid | demucs | none
     demucs_model: str = "htdemucs"
     asr: str = "auto"  # faster-whisper | none | auto
     whisper_model: str = "base"

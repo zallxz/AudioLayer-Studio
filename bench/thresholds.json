@@ -1,6 +1,6 @@
 {
- "from": "baseline-onnx.json",
- "engine": "onnx",
+ "from": "v2-mrx-final.json",
+ "engine": "torch",
  "subset": "ci",
  "scenes": [
   "scene_000",
@@ -13,39 +13,39 @@
  ],
  "tasks": {
   "remove_music": {
-   "si_sdri_min": 1.94
+   "si_sdri_min": 2.91
   },
   "dialogue_only": {
-   "si_sdri_min": -1.89
+   "si_sdri_min": 0.85
   },
   "music_and_effects": {
-   "si_sdri_min": 8.72
+   "si_sdri_min": 9.4
   },
   "remove_noise": {
-   "si_sdri_min": -7.62
+   "si_sdri_min": 0.23
   },
   "remove_sfx": {
-   "si_sdri_min": 2.26
+   "si_sdri_min": 0.72
   }
  },
  "detection": {
   "dialogue": {
-   "f1_min": 0.896
+   "f1_min": 0.918
   },
   "bgm": {
-   "f1_min": 0.767
+   "f1_min": 0.623
   },
   "music": {
-   "f1_min": 0.95
+   "f1_min": 0.421
   },
   "music_any": {
-   "f1_min": 0.824
+   "f1_min": 0.713
   },
   "sfx": {
-   "f1_min": 0.428
+   "f1_min": 0.692
   },
   "noise": {
-   "f1_min": 0.394
+   "f1_min": 0.95
   }
  }
 }

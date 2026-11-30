@@ -106,10 +106,30 @@ MODELS: dict[str, ModelSpec] = {
             MirrorFile("whisper-base/vocabulary.txt", "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"),
         ),
     ),
-    "noisereduce": ModelSpec(
-        key="noisereduce", role="stationary noise reduction (spectral gating)",
-        name="noisereduce", license="MIT", source="https://github.com/timsainb/noisereduce",
-        size_mb=0, python_deps=("noisereduce",),
+    # ---- dialogue / music / effects separation (MERL MRX, MIT code + checkpoints) ----------------
+    # "default" (SNR loss) keeps the stems at the mixture's level. The "adapted_loudness" checkpoint scores
+    # marginally higher SI-SDR but outputs loudness-normalised stems (+5…+8 dB, residual louder than the mix),
+    # which breaks additive removal — measured on AudioLayer Bench, see docs/BENCHMARK.md.
+    "mrx": ModelSpec(
+        key="mrx", role="dialogue / music / effects separation",
+        name="MERL MRX (Cocktail Fork, default checkpoint)", license="MIT (code & checkpoints, MERL 2023)",
+        source="https://github.com/merlresearch/cocktail-fork-separation", size_mb=117, python_deps=("torch",),
+        url="https://media.githubusercontent.com/media/merlresearch/cocktail-fork-separation/main/checkpoints/"
+            "default_mrx_pre_trained_weights.pth",
+        sha256="9cecc071c9e58afda34d1a98609a1540f61320e718bafecc4c9c1c5e3ed20a0c",
+        filename="default_mrx_pre_trained_weights.pth",
+    ),
+    "mrx-onnx": ModelSpec(
+        key="mrx-onnx", role="dialogue / music / effects separation (ONNX)",
+        name="MERL MRX core (ONNX, fp16 weights)", license="MIT (code & checkpoints, MERL 2023)",
+        source="exported by scripts/export_onnx.py --only mrx", size_mb=59, python_deps=("onnxruntime",),
+        filename="mrx_core.onnx",
+        mirror=(MirrorFile("mrx_core.onnx", "050d86a47e01d55b2aa9779306277a777dd03efd1d9d9296de0e8806f89f4586", 2),),
+    ),
+    "denoise": ModelSpec(
+        key="denoise", role="noise removal (rumble high-pass, mains-hum cancellation, Wiener filter)",
+        name="AudioLayer DSP denoiser (scipy)", license="part of AudioLayer; scipy BSD",
+        source="backend/audiolayer/separation/denoise.py", size_mb=0, python_deps=("scipy",),
     ),
 }
 

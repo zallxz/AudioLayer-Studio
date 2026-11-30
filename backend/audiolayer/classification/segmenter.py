@@ -37,6 +37,12 @@ PARAMS: dict[str, SegParams] = {
     "sfx": SegParams(0.18, 0.08, 0.15, 0.25),
     "noise": SegParams(0.35, 0.20, 0.50, 0.50),
 }
+# Effects found on a dedicated effects stem (MRX): the classifier sees the effect without music on top, so
+# lower thresholds hold up (segment F1 0.35 → 0.71 on AudioLayer Bench together with the level evidence).
+SFX_STEM = SegParams(0.12, 0.06, 0.15, 0.25)
+SFX_STEM_REL_DB = -10.0   # effects stem within 10 dB of the mix…
+SFX_STEM_ABS_DB = -55.0   # …and audible
+SFX_STEM_BOOST = 0.2      # evidence added where the level says "effects" and the classifier agrees a little
 
 
 def hysteresis(p: np.ndarray, hi: float, lo: float) -> np.ndarray:
@@ -89,8 +95,8 @@ _DESC = {
 
 
 def segment_track(fp: FrameProbs, track: str, category: Category, stream: Stream,
-                  label_cats: set[str], calibrated: bool = True) -> list[Segment]:
-    prm = PARAMS["music" if category in ("bgm", "music") else category]
+                  label_cats: set[str], calibrated: bool = True, params: SegParams | None = None) -> list[Segment]:
+    prm = params or PARAMS["music" if category in ("bgm", "music") else category]
     p = fp.probs[track]
     if len(p) == 0:
         return []

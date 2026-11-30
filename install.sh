@@ -74,7 +74,7 @@ else
   fi
   say "Installing AudioLayer + AI models packages"
   pip install -q -e ".[ml]"
-  say "Downloading model weights (~550 MB, once)"
+  say "Downloading model weights (~575 MB, once)"
   audiolayer models download || echo "Model download failed — it will be retried automatically on first use."
 fi
 

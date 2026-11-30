@@ -20,7 +20,7 @@ import soundfile as sf
 
 from .sources import CACHE, SR, ensure_sources
 
-VERSION = "alb-v1"
+VERSION = "alb-v2"  # v2: dialogue sources free of mains hum (see sources.SOURCES_VERSION)
 # (scene type, count) for the default 24-scene set
 MIX = [("talk_bgm", 5), ("talk_bgm_sfx", 5), ("talk_amb_sfx", 3), ("amb_sfx", 3), ("music_fg", 3),
        ("talk_noisy", 3), ("gibberish", 2)]
