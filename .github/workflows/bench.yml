@@ -1,0 +1,46 @@
+name: Benchmark
+
+# Accuracy regression gate on AudioLayer Bench (one scene of each type, cloud/ONNX engine).
+# Runs when code that changes results is touched, weekly, and on demand.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+  pull_request:
+    paths:
+      - "backend/audiolayer/classification/**"
+      - "backend/audiolayer/separation/**"
+      - "backend/audiolayer/audio/**"
+      - "backend/audiolayer/models/**"
+      - "backend/audiolayer/core/pipeline.py"
+      - "bench/**"
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - run: pip install -e ".[cloud,dev]"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/audiolayer
+            ~/.cache/audiolayer-bench
+          key: bench-${{ hashFiles('bench/sources.py', 'bench/build.py', 'backend/audiolayer/models/registry.py') }}
+      - name: Models (ONNX engine)
+        run: audiolayer models download
+      - name: Run benchmark subset
+        run: python -m bench.run --engine onnx --subset ci --tag ci --out bench-out
+      - name: Compare with thresholds
+        run: python -m bench.check bench-out/ci.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-results
+          path: bench-out/

@@ -19,6 +19,10 @@ a cleaned mix, the video with replaced audio, and metadata for your editor.
 > what's in the audio, asks what to remove and gives you the cleaned files ([cloud mode](#cloud-mode-no-install-in-claude)).
 > Or connect `audiolayer-mcp` to Claude Desktop / Claude Code for local files ([Using it from Claude](#using-it-from-claude-mcp)).
 
+> 📊 **Measured accuracy:** [docs/BENCHMARK.md](docs/BENCHMARK.md) — scored on [AudioLayer Bench](bench/README.md), 24 scenes with ground-truth stems.
+>
+> ⚖️ **Licences:** PANNs weights are CC BY 4.0 (credit required) and htdemucs weights have no clear licence — see [MODELS.md](docs/MODELS.md#licenses-and-commercial-use) before commercial use.
+
 > Status: working end-to-end MVP (v0.1). What works, what needs model downloads and what is still
 > limited is listed explicitly in [Limitations](#limitations) and [docs/MODELS.md](docs/MODELS.md).
 

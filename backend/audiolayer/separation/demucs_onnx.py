@@ -17,7 +17,7 @@ import numpy as np
 
 from ..audio import io as aio
 from ..config import Settings
-from ..models.registry import MODELS, ensure_weights
+from ..models.registry import MODELS, ensure_weights, onnx_session
 from .base import CancelFn, ProgressFn
 
 SAMPLE_RATE = 44100
@@ -102,15 +102,12 @@ class DemucsOnnxSeparator:
         self.settings = settings
 
     def _session(self) -> Any:
-        import onnxruntime as ort
 
         with _LOCK:
             if "s" not in _CACHE:
                 path = ensure_weights(MODELS["demucs-onnx"], self.settings.model_dir,
                                       allow_download=self.settings.allow_model_download)
-                opts = ort.SessionOptions()
-                opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-                _CACHE["s"] = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
+                _CACHE["s"] = onnx_session(path)
             return _CACHE["s"]
 
     def separate_array(self, mix: np.ndarray, check_cancel: CancelFn | None = None) -> np.ndarray:
