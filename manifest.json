@@ -28,5 +28,10 @@
   "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
   "parts": 1,
   "size": 459861
+ },
+ "mrx_core.onnx": {
+  "sha256": "050d86a47e01d55b2aa9779306277a777dd03efd1d9d9296de0e8806f89f4586",
+  "parts": 2,
+  "size": 61280519
  }
 }
