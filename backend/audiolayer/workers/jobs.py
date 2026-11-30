@@ -157,8 +157,14 @@ class JobManager:
         return ctx.job.model_copy(deep=True)
 
     def active_for(self, project_id: str) -> list[Job]:
+        """Jobs of a project that are still queued or running.
+
+        A finished job stays registered until its ``on_done`` hook returns; without the status filter a
+        client that saw "succeeded" and immediately started the next step could get a spurious Conflict.
+        """
         with self._lock:
-            return [c.job.model_copy(deep=True) for c in self._ctx.values() if c.job.project_id == project_id]
+            return [c.job.model_copy(deep=True) for c in self._ctx.values()
+                    if c.job.project_id == project_id and c.job.status in ("queued", "running")]
 
     def wait(self, job_id: str, timeout: float | None = None) -> Job:
         with self._lock:
