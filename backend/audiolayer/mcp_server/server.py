@@ -21,6 +21,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from .. import __version__
 from ..api.auth import current_principal
 from ..config import get_settings
 from ..core.errors import AudioLayerError
@@ -57,7 +58,7 @@ def _wrap(fn: Callable[..., T]) -> Callable[..., T]:
 def build_server(service: AudioLayerService, *, remote: bool = False) -> MCPServer:
     settings = service.settings
     mcp = MCPServer(
-        name="audiolayer-studio", title="AudioLayer Studio", version="0.1.0", instructions=INSTRUCTIONS,
+        name="audiolayer-studio", title="AudioLayer Studio", version=__version__, instructions=INSTRUCTIONS,
         website_url="https://github.com/zallxz/AudioLayer-Studio",
     )
 

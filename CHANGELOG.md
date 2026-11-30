@@ -1,0 +1,51 @@
+# Changelog
+
+## v0.2.0 — 2026-11-30
+
+Measured on [AudioLayer Bench](bench/README.md) `alb-v2` (24 scenes with ground-truth stems); full tables in
+[docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+| | v0.1 | v0.2 |
+|---|---|---|
+| `remove_noise` (SI-SDRi) | +0.27 dB | **+4.53 dB** |
+| `remove_sfx` | +2.40 dB | **+3.77 dB** |
+| `music_and_effects` (dub track) | +11.90 dB | **+12.25 dB** |
+| `remove_music` | **+6.61 dB** | +5.90 dB (hybrid: +7.55 dB) |
+| Effects detection F1 | 0.34 | **0.72** |
+| Noise detection F1 | 0.32 | **0.76** |
+| Analysis time ÷ clip length (PyTorch, 2 vCPU) | 1.67× | **0.53×** |
+| Peak RAM, 19 s clip, cloud engine | > 6 GB (killed) | **≈ 1.7 GB** |
+| Commercial use of the default weights | unclear | **yes** |
+
+### Changed
+- **Separation:** MERL MRX (MIT) splits dialogue, music and effects in one pass and is the default. Stems are
+  re-split from the mixture with soft masks, so they sum to the input. The previous htdemucs voice model is still
+  available as the opt-in `AUDIOLAYER_SEPARATOR=hybrid` (cleaner dialogue under music, slower, weights without a
+  clear licence).
+- **Noise removal:** mains hum is cancelled (least-squares fit of 50/60 Hz and harmonics) and hiss is reduced
+  with a Wiener filter, on the master before separation. This replaces notch filters and spectral gating, which
+  cut voice harmonics and distorted speech. `noisereduce` is no longer a dependency.
+- **Effects detection** runs on the MRX effects stem with level evidence.
+- **Default models allow commercial use:** MRX (MIT), Whisper (MIT), PANNs (CC BY 4.0, credit required).
+  `audiolayer doctor` prints licence warnings for optional models.
+- Model downloads: ≈575 MB with PyTorch, ≈370 MB for the torch-free cloud engine.
+- Skill: MRX, new timings, frame check for uncertain music, hybrid offered only after a commercial-use check.
+
+### Added
+- AudioLayer Bench (`bench/`): scene builder from openly licensed recordings, metrics, runner and a regression
+  gate that runs in CI on pull requests that touch audio code, and weekly.
+- Export loudness guard: no loudness boost when only noise is left, boosts capped at +12 dB.
+
+### Fixed
+- Clips longer than one processing chunk (30 s) crashed.
+- The cloud engine could be killed for running out of memory (> 6 GB for a 19 s clip).
+- Hum was detected in low-frequency music, which then had notches cut into it (noise detection precision
+  0.22 → 0.61).
+- A "job already running" error could appear right after a job had finished.
+- Issue messages still named the old notch-filter and spectral-gating chain.
+
+## v0.1.0 — 2026-11-17
+
+First release: detection of dialogue, background music, songs, sound effects and noise; separation; removal
+presets; loudness normalisation; stem and video export; web UI; CLI; MCP server; Claude skill with a torch-free
+cloud mode.
