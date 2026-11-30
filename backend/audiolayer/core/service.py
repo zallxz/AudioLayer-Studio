@@ -303,6 +303,9 @@ class AudioLayerService:
         def run(ctx: JobContext) -> dict[str, Any]:
             res = export_project(self.store, project_id, opts, ctx)
             res["limitations"] = self.limitations_for(self.store.load(project_id), removed)
+            guard = res.get("info", {}).get("loudness_guard") or {}
+            if guard.get("reason"):
+                res["limitations"].append(guard["reason"])
             return res
 
         return self.jobs.submit(project_id, "export", run, owner=owner)

@@ -14,6 +14,7 @@ import os
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from ..core.errors import ModelUnavailable
 
@@ -44,12 +45,20 @@ class ModelSpec:
     sha256: str | None = None
     filename: str | None = None
     mirror: tuple[MirrorFile, ...] = field(default_factory=tuple)
+    # "yes" = permissive; "attribution" = commercial use OK with credit; "unclear" = no clear grant for the weights
+    commercial: str = "yes"
 
+
+# Credit line required by CC BY weights (shown by `audiolayer models list` and in docs/MODELS.md).
+PANNS_CREDIT = ("PANNs pretrained models © Kong, Cao, Iqbal, Wang, Wang & Plumbley (2020), "
+                "https://zenodo.org/records/3987831, CC BY 4.0")
+DEMUCS_NOTE = ("Demucs code is MIT, but its author states the weights' license is not clear (trained partly on "
+               "MusDB data usable only for research). Not cleared for commercial use.")
 
 MODELS: dict[str, ModelSpec] = {
     "panns": ModelSpec(
         key="panns", role="sound event detection (527 AudioSet classes, framewise)",
-        name="PANNs Cnn14_DecisionLevelMax", license="MIT (code & weights, Kong et al. 2020)",
+        name="PANNs Cnn14_DecisionLevelMax", license="code MIT; weights CC BY 4.0 (Kong et al. 2020)", commercial="attribution",
         source="https://zenodo.org/record/3987831", size_mb=312, python_deps=("torch", "torchlibrosa"),
         url="https://zenodo.org/record/3987831/files/Cnn14_DecisionLevelMax_mAP%3D0.385.pth?download=1",
         sha256="dd3b4043a87d4ec13df8082c0fcfee3fb5084151808e47e060987a95eabdd142",
@@ -57,7 +66,8 @@ MODELS: dict[str, ModelSpec] = {
     ),
     "demucs": ModelSpec(
         key="demucs", role="source separation (vocals / drums / bass / other)",
-        name="Demucs v4 htdemucs (Hybrid Transformer)", license="MIT (code & weights)",
+        name="Demucs v4 htdemucs (Hybrid Transformer)", license="code MIT; weights: no clear license (see DEMUCS_NOTE)",
+        commercial="unclear",
         source="https://github.com/adefossez/demucs", size_mb=84, python_deps=("torch", "demucs"),
     ),
     "faster-whisper": ModelSpec(
@@ -68,7 +78,8 @@ MODELS: dict[str, ModelSpec] = {
     # ---- torch-free "cloud" engine (ONNX Runtime); weights mirrored on GitHub -------------------
     "panns-onnx": ModelSpec(
         key="panns-onnx", role="sound event detection (ONNX)",
-        name="PANNs Cnn14_DecisionLevelMax (ONNX, fp16 weights)", license="MIT (Kong et al. 2020)",
+        name="PANNs Cnn14_DecisionLevelMax (ONNX, fp16 weights)", license="weights CC BY 4.0 (Kong et al. 2020)",
+        commercial="attribution",
         source="exported by scripts/export_onnx.py", size_mb=164, python_deps=("onnxruntime",),
         filename="panns_cnn14_sed.onnx",
         mirror=(MirrorFile("panns_cnn14_sed.onnx",
@@ -76,7 +87,8 @@ MODELS: dict[str, ModelSpec] = {
     ),
     "demucs-onnx": ModelSpec(
         key="demucs-onnx", role="source separation (ONNX)",
-        name="Demucs v4 htdemucs core (ONNX, fp16 weights)", license="MIT (Meta / Défossez)",
+        name="Demucs v4 htdemucs core (ONNX, fp16 weights)", license="weights: no clear license (see DEMUCS_NOTE)",
+        commercial="unclear",
         source="exported by scripts/export_onnx.py", size_mb=91, python_deps=("onnxruntime",),
         filename="htdemucs_core.onnx",
         mirror=(MirrorFile("htdemucs_core.onnx",
@@ -196,7 +208,24 @@ def status(model_dir: Path) -> list[dict[str, object]]:
             installed = None  # cached by the upstream library on first use
         out.append({
             "key": spec.key, "name": spec.name, "role": spec.role, "license": spec.license,
+            "commercial_use": spec.commercial,
             "source": spec.source, "size_mb": spec.size_mb, "python_deps_installed": deps_available(spec),
             "weights_installed": installed,
         })
     return out
+
+
+def onnx_session(path: str | Path) -> Any:
+    """CPU ONNX Runtime session tuned for small machines (e.g. Claude's sandbox).
+
+    The default CPU memory arena and memory-pattern planning keep every intermediate buffer of the
+    largest run alive; for htdemucs that doubled peak RAM (≈5.5 GB → ≈2.7 GB on a 7.8 s segment)
+    with bit-identical output and the same speed, so both are disabled.
+    """
+    import onnxruntime as ort
+
+    opts = ort.SessionOptions()
+    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    opts.enable_cpu_mem_arena = False
+    opts.enable_mem_pattern = False
+    return ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])

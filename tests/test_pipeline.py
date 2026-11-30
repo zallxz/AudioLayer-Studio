@@ -184,3 +184,26 @@ def test_cancel_analysis(service, scene):
     assert j.status in ("cancelled", "succeeded")  # may finish before the cancel lands
     if j.status == "cancelled":
         assert service.get(pr.id, "local").status in ("uploaded", "analyzed")
+
+
+def test_loudness_guard_skips_noise_only_remainder(service, analyzed):
+    """Removing everything but noise must not normalise (it would turn the hiss up by tens of dB)."""
+    keep_only_noise = ["dialogue", "bgm", "music", "sfx"]
+    j = wait_job(service, service.export(analyzed.id, ExportOptions(items=["mix"], remove=keep_only_noise,
+                                                                    loudness_preset="youtube", zip=False), "local").id,
+                 timeout=120)
+    assert j.status == "succeeded", j.error
+    guard = j.result["info"]["loudness_guard"]
+    assert guard["action"] == "skip"
+    assert "loudness" not in j.result["info"]  # no normalisation pass ran
+    assert any("not turned up" in x for x in j.result["limitations"])
+    after = j.result["info"]["mix_loudness_after"]["integrated_lufs"]
+    assert after is None or after < -30
+
+
+def test_loudness_guard_caps_large_boosts(analyzed):
+    from audiolayer.export.exporter import MAX_LOUDNESS_BOOST_DB, loudness_guard
+
+    g = loudness_guard(analyzed, [], -40.0, "youtube")  # −40 → −14 LUFS would be +26 dB
+    assert g["action"] == "capped" and g["target_lufs"] == -40.0 + MAX_LOUDNESS_BOOST_DB
+    assert loudness_guard(analyzed, [], -20.0, "youtube")["action"] == "normalise"

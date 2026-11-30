@@ -10,7 +10,7 @@ import numpy as np
 
 from ..audio import io as aio
 from ..config import Settings, resolve_device
-from ..models.registry import MODELS, ensure_weights
+from ..models.registry import MODELS, ensure_weights, onnx_session
 from .base import CancelFn, FrameProbs, ProgressFn, audioset_labels, audioset_to_tracks
 
 _MODEL_LOCK = threading.Lock()
@@ -99,13 +99,12 @@ class PannsOnnxClassifier(PannsClassifier):
         self.device = "cpu"
 
     def _session(self) -> Any:
-        import onnxruntime as ort
 
         with _MODEL_LOCK:
             if "panns-onnx" not in _MODEL_CACHE:
                 w = ensure_weights(MODELS["panns-onnx"], self.settings.model_dir,
                                    allow_download=self.settings.allow_model_download)
-                _MODEL_CACHE["panns-onnx"] = ort.InferenceSession(str(w), providers=["CPUExecutionProvider"])
+                _MODEL_CACHE["panns-onnx"] = onnx_session(w)
             return _MODEL_CACHE["panns-onnx"]
 
     def _run(self, y: np.ndarray) -> np.ndarray:

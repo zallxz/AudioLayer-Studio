@@ -132,6 +132,13 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         except Exception:  # noqa: BLE001
             has = False
     line(has or None, "Claude Desktop", ("connected" if has else "not connected (audiolayer setup-claude)") + (f" · {cfg}" if cfg else ""))
+    from .models.registry import DEMUCS_NOTE, PANNS_CREDIT
+
+    used = [m for m in status(s.model_dir) if m["key"] in relevant]
+    if any(m["commercial_use"] == "unclear" for m in used):
+        print(f"\n! Licence: {DEMUCS_NOTE}")
+    if any(m["commercial_use"] == "attribution" for m in used):
+        print(f"! Credit required if you publish results commercially: {PANNS_CREDIT}")
     print("\nAll essentials OK." if ok else "\nSome essentials are missing — see above.")
     return 0 if ok else 1
 

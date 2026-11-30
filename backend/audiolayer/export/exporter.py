@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 import time
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,31 @@ from ..core.store import ProjectStore
 from ..separation.mixer import edge_fade_file, render_category, render_mix
 from ..workers.jobs import JobContext
 from . import reports
+
+MAX_LOUDNESS_BOOST_DB = 12.0
+
+
+def loudness_guard(project: Project, removed: Sequence[str], measured_lufs: float | None, preset: str) -> dict[str, Any]:
+    """Decide how far to push the cleaned mix towards the loudness target.
+
+    Normalising a remainder that is (almost) only noise turns hiss and hum up by tens of dB, and a very
+    quiet remainder would get the same treatment. So: skip when nothing but noise (or silence) is left,
+    and never raise the level by more than ``MAX_LOUDNESS_BOOST_DB``.
+    """
+    target, _ = ff.LOUDNESS_PRESETS[preset]
+    content = {s.category for s in project.segments
+               if s.category not in removed and s.category != "noise" and not s.muted and s.duration >= 0.3}
+    if not content or measured_lufs is None or measured_lufs < -60:
+        return {"action": "skip", "target_lufs": None, "measured_lufs": measured_lufs,
+                "reason": "Only noise or silence remains after removal — loudness normalisation skipped so it is not "
+                          "turned up."}
+    boost = target - measured_lufs
+    if boost > MAX_LOUDNESS_BOOST_DB:
+        capped = round(measured_lufs + MAX_LOUDNESS_BOOST_DB, 1)
+        return {"action": "capped", "target_lufs": capped, "measured_lufs": measured_lufs,
+                "reason": f"Reaching {target:g} LUFS needed +{boost:.1f} dB; capped at +{MAX_LOUDNESS_BOOST_DB:g} dB "
+                          f"({capped:g} LUFS) to avoid raising the noise floor."}
+    return {"action": "normalise", "target_lufs": target, "measured_lufs": measured_lufs, "reason": ""}
 
 
 def export_project(store: ProjectStore, project_id: str, opts: ExportOptions, ctx: JobContext) -> dict[str, Any]:
@@ -53,9 +79,13 @@ def export_project(store: ProjectStore, project_id: str, opts: ExportOptions, ct
                                         "equals the original audio (removal needs separation)."})
                     edge_fade_file(master, mix_wav, opts.edge_fade_ms)
                 if opts.loudness_preset != "none":
-                    normed = work / "mix_norm.wav"
-                    info["loudness"] = ff.loudnorm(mix_wav, normed, opts.loudness_preset)
-                    mix_wav = normed
+                    guard = loudness_guard(project, removed, ff.measure_loudness(mix_wav).integrated_lufs,
+                                           opts.loudness_preset)
+                    info["loudness_guard"] = guard
+                    if guard["action"] != "skip":
+                        normed = work / "mix_norm.wav"
+                        info["loudness"] = ff.loudnorm(mix_wav, normed, opts.loudness_preset, target_i=guard["target_lufs"])
+                        mix_wav = normed
                 info["mix_loudness_after"] = ff.measure_loudness(mix_wav).model_dump()
             if item == "mix":
                 assert mix_wav is not None

@@ -1,0 +1,51 @@
+{
+ "from": "baseline-onnx.json",
+ "engine": "onnx",
+ "subset": "ci",
+ "scenes": [
+  "scene_000",
+  "scene_005",
+  "scene_010",
+  "scene_013",
+  "scene_016",
+  "scene_019",
+  "scene_022"
+ ],
+ "tasks": {
+  "remove_music": {
+   "si_sdri_min": 1.94
+  },
+  "dialogue_only": {
+   "si_sdri_min": -1.89
+  },
+  "music_and_effects": {
+   "si_sdri_min": 8.72
+  },
+  "remove_noise": {
+   "si_sdri_min": -7.62
+  },
+  "remove_sfx": {
+   "si_sdri_min": 2.26
+  }
+ },
+ "detection": {
+  "dialogue": {
+   "f1_min": 0.896
+  },
+  "bgm": {
+   "f1_min": 0.767
+  },
+  "music": {
+   "f1_min": 0.95
+  },
+  "music_any": {
+   "f1_min": 0.824
+  },
+  "sfx": {
+   "f1_min": 0.428
+  },
+  "noise": {
+   "f1_min": 0.394
+  }
+ }
+}

@@ -52,6 +52,7 @@ audiolayer = ["models/data/*.csv", "web_dist/*", "web_dist/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
   "models: tests that need the ML extras and downloaded model weights (slow)",
 ]
@@ -60,7 +61,7 @@ addopts = "-m 'not models'"
 [tool.ruff]
 line-length = 140
 target-version = "py311"
-src = ["backend", "tests", "scripts"]
+src = ["backend", "tests", "scripts", "."]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S"]
@@ -79,5 +80,5 @@ check_untyped_defs = true
 warn_unused_ignores = false
 
 [tool.ruff.lint.isort]
-known-first-party = ["audiolayer"]
+known-first-party = ["audiolayer", "bench"]
 known-local-folder = ["conftest", "evaluate"]

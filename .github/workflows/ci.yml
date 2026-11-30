@@ -25,7 +25,7 @@ jobs:
       - name: Install package (core + dev; tests use synthetic audio, no model weights)
         run: pip install -e ".[dev]" librosa
       - name: Lint
-        run: ruff check backend tests scripts
+        run: ruff check backend tests scripts bench
       - name: Type-check
         run: mypy
       - name: Tests

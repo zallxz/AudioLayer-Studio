@@ -191,9 +191,13 @@ LOUDNESS_PRESETS: dict[str, tuple[float, float]] = {
 }
 
 
-def loudnorm(src: Path, dst: Path, preset: str) -> dict[str, Any]:
-    """Two-pass EBU R128 loudness normalisation via ffmpeg's loudnorm filter."""
-    target_i, target_tp = LOUDNESS_PRESETS[preset]
+def loudnorm(src: Path, dst: Path, preset: str, *, target_i: float | None = None) -> dict[str, Any]:
+    """Two-pass EBU R128 loudness normalisation via ffmpeg's loudnorm filter.
+
+    ``target_i`` overrides the preset's integrated target (used by the exporter's boost cap).
+    """
+    preset_i, target_tp = LOUDNESS_PRESETS[preset]
+    target_i = preset_i if target_i is None else round(max(-70.0, min(-5.0, target_i)), 1)
     base = f"loudnorm=I={target_i}:TP={target_tp}:LRA=11"
     first = run([ffmpeg_bin(), "-nostdin", "-v", "info", "-i", str(src), "-af", base + ":print_format=json", "-f", "null", "-"])
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", first.stderr, re.S)
