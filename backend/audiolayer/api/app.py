@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from .. import __version__
 from ..config import Settings, get_settings
 from ..core import pipeline
 from ..core.errors import AudioLayerError, InvalidMedia, LimitExceeded, NotFound
@@ -106,7 +107,7 @@ def create_app(settings: Settings | None = None, service: AudioLayerService | No
             yield
         svc.jobs.shutdown()
 
-    app = FastAPI(title="AudioLayer Studio API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="AudioLayer Studio API", version=__version__, lifespan=lifespan)
     app.state.settings = settings
     app.state.service = svc
     if settings.cors_origins:

@@ -181,7 +181,7 @@ def analyze(master: Path, media: MediaInfo, loud: Loudness | None = None) -> tup
             issues.append(QualityIssue(
                 kind="hum", severity="warning", title=f"Mains hum ({best[0]:.0f} Hz)",
                 detail=f"Tonal hum at {best[0]:.0f} Hz and harmonics ({best[1]:.0f} dB above the local spectrum), "
-                "steady through the clip. Removable with the Noise category (notch filters).",
+                "steady through the clip. Removable with the Noise category (hum cancellation, voice left intact).",
                 fix="remove_noise", metrics={"fundamental_hz": best[0], "prominence_db": round(best[1], 1)},
             ))
         rum = np.array(win_rumble)
@@ -230,7 +230,7 @@ def analyze(master: Path, media: MediaInfo, loud: Loudness | None = None) -> tup
                 issues.append(QualityIssue(
                     kind="hiss", severity="warning", title="Broadband hiss",
                     detail=f"Stationary high-frequency noise floor (~{floor:.0f} dB per bin, flatness {flatness:.2f}) "
-                    "audible in quiet passages. Removable with the Noise category (spectral gating).",
+                    "audible in quiet passages. Removable with the Noise category (Wiener filter).",
                     fix="remove_noise", metrics={"floor_db": round(floor, 1), "flatness": round(flatness, 2)},
                 ))
 

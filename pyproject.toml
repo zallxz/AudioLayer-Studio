@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "audiolayer-studio"
-version = "0.1.0"
+version = "0.2.0"
 description = "Detect, classify, separate and remove audio layers (dialogue, BGM, SFX, music, noise) in AI-generated video — with a web UI and an MCP server for Claude."
 readme = "README.md"
 license = "Apache-2.0"
