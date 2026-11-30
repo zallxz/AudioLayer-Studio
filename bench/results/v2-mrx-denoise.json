@@ -1,0 +1,3316 @@
+{
+ "meta": {
+  "dataset": "alb-v2/seed1234",
+  "engine": "torch",
+  "models": "panns-cnn14-sed \u00b7 mrx-cocktail-fork \u00b7 faster-whisper",
+  "machine": "x86_64 \u00b7 2 CPU",
+  "date": "2026-11-30"
+ },
+ "summary": {
+  "scenes": 24,
+  "failed": 0,
+  "tasks": {
+   "remove_music": {
+    "n": 16,
+    "si_sdr": 13.12,
+    "si_sdri": 5.89
+   },
+   "dialogue_only": {
+    "n": 18,
+    "si_sdr": 12.64,
+    "si_sdri": 3.47
+   },
+   "music_and_effects": {
+    "n": 18,
+    "si_sdr": 2.92,
+    "si_sdri": 12.07
+   },
+   "remove_noise": {
+    "n": 3,
+    "si_sdr": 25.74,
+    "si_sdri": 4.53
+   },
+   "remove_sfx": {
+    "n": 10,
+    "si_sdr": 12.93,
+    "si_sdri": 3.74
+   }
+  },
+  "tasks_no_harm": {
+   "remove_music": {
+    "n": 7,
+    "si_sdr": 24.18
+   },
+   "dialogue_only": {
+    "n": 0,
+    "si_sdr": null
+   },
+   "music_and_effects": {
+    "n": 6,
+    "si_sdr": 51.55
+   },
+   "remove_noise": {
+    "n": 21,
+    "si_sdr": 75.3
+   },
+   "remove_sfx": {
+    "n": 11,
+    "si_sdr": 17.75
+   }
+  },
+  "streams": {
+   "voice": {
+    "n": 18,
+    "si_sdr": 12.64,
+    "si_sdri": 3.47
+   },
+   "music": {
+    "n": 16,
+    "si_sdr": 4.99,
+    "si_sdri": 12.2
+   },
+   "fx": {
+    "n": 10,
+    "si_sdr": 2.67,
+    "si_sdri": 11.81
+   },
+   "noise": {
+    "n": 3,
+    "si_sdr": 3.59,
+    "si_sdri": 24.61
+   }
+  },
+  "detection": {
+   "dialogue": {
+    "tp": 207,
+    "fp": 6,
+    "fn": 19,
+    "precision": 0.972,
+    "recall": 0.916,
+    "f1": 0.943
+   },
+   "bgm": {
+    "tp": 149,
+    "fp": 42,
+    "fn": 55,
+    "precision": 0.78,
+    "recall": 0.73,
+    "f1": 0.754
+   },
+   "music": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 43,
+    "precision": 1.0,
+    "recall": 0.085,
+    "f1": 0.157
+   },
+   "music_any": {
+    "tp": 194,
+    "fp": 1,
+    "fn": 57,
+    "precision": 0.995,
+    "recall": 0.773,
+    "f1": 0.87
+   },
+   "sfx": {
+    "tp": 33,
+    "fp": 3,
+    "fn": 109,
+    "precision": 0.917,
+    "recall": 0.232,
+    "f1": 0.371
+   },
+   "noise": {
+    "tp": 48,
+    "fp": 31,
+    "fn": 0,
+    "precision": 0.608,
+    "recall": 1.0,
+    "f1": 0.756
+   }
+  },
+  "by_type": {
+   "amb_sfx": {
+    "remove_music": null,
+    "dialogue_only": null,
+    "remove_noise": null,
+    "remove_sfx": null
+   },
+   "gibberish": {
+    "remove_music": 4.56,
+    "dialogue_only": 1.27,
+    "remove_noise": null,
+    "remove_sfx": null
+   },
+   "music_fg": {
+    "remove_music": 11.04,
+    "dialogue_only": null,
+    "remove_noise": null,
+    "remove_sfx": -3.31
+   },
+   "talk_amb_sfx": {
+    "remove_music": null,
+    "dialogue_only": 5.24,
+    "remove_noise": null,
+    "remove_sfx": 5.98
+   },
+   "talk_bgm": {
+    "remove_music": 4.94,
+    "dialogue_only": 3.26,
+    "remove_noise": null,
+    "remove_sfx": null
+   },
+   "talk_bgm_sfx": {
+    "remove_music": 5.57,
+    "dialogue_only": 6.66,
+    "remove_noise": null,
+    "remove_sfx": 5.21
+   },
+   "talk_noisy": {
+    "remove_music": 5.25,
+    "dialogue_only": -1.79,
+    "remove_noise": 4.53,
+    "remove_sfx": null
+   }
+  },
+  "gibberish": {
+   "tp": 2,
+   "fp": 2,
+   "fn": 0,
+   "tn": 20
+  },
+  "rtf": 0.65
+ },
+ "scenes": [
+  {
+   "id": "scene_000",
+   "type": "talk_bgm",
+   "duration": 18.9,
+   "present": [
+    "bgm",
+    "dialogue"
+   ],
+   "rtf": 0.9448153127438178,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 12.834837906838594,
+     "baseline": 12.037221323107207,
+     "si_sdri": 0.7976165837313864
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 8.46327630681107,
+     "baseline": 12.037221323107207,
+     "si_sdri": -3.573945016296138
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": -4.021132128423952,
+     "baseline": -12.000373190331668,
+     "si_sdri": 7.979241061907716
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 81.84291715429283,
+     "baseline": 152.67393764443918,
+     "si_sdri": -70.83102049014634
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 14.890617881611805,
+     "baseline": 152.67393764443918,
+     "si_sdri": -137.78331976282738
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 8.46327628302996,
+     "baseline": 12.037221323107207,
+     "si_sdri": -3.5739450400772466
+    },
+    "music": {
+     "si_sdr": -0.616225031610676,
+     "baseline": -12.000373190331668,
+     "si_sdri": 11.384148158720992
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 7,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.7777777777777778,
+     "f1": 0.875
+    },
+    "bgm": {
+     "tp": 16,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.9411764705882353,
+     "recall": 1.0,
+     "f1": 0.9696969696969697
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 16,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.9411764705882353,
+     "recall": 1.0,
+     "f1": 0.9696969696969697
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 16.32,
+     "confidence": 0.415,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 0.9,
+     "end": 7.36,
+     "confidence": 0.554,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_001",
+   "type": "talk_bgm",
+   "duration": 13.0,
+   "present": [
+    "bgm",
+    "dialogue"
+   ],
+   "rtf": 0.7712520085848295,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 11.705515417296002,
+     "baseline": 10.500528817822197,
+     "si_sdri": 1.2049865994738056
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 16.075762702234428,
+     "baseline": 10.500528817822197,
+     "si_sdri": 5.575233884412231
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 5.180135897149808,
+     "baseline": -10.499482317628658,
+     "si_sdri": 15.679618214778465
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 91.13414067319438,
+     "baseline": 153.55465708506313,
+     "si_sdri": -62.420516411868746
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 11.151296052912498,
+     "baseline": 153.55465708506313,
+     "si_sdri": -142.40336103215063
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 16.075762704526163,
+     "baseline": 10.500528817822197,
+     "si_sdri": 5.575233886703966
+    },
+    "music": {
+     "si_sdr": -2.189223956200018,
+     "baseline": -10.499482317628658,
+     "si_sdri": 8.310258361428641
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 9,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.8181818181818182,
+     "f1": 0.9
+    },
+    "bgm": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "recall": 0.7272727272727273,
+     "f1": 0.8421052631578947
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "recall": 0.7272727272727273,
+     "f1": 0.8421052631578947
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "dialogue",
+     "start": 0.32,
+     "end": 8.94,
+     "confidence": 0.496,
+     "flags": []
+    },
+    {
+     "category": "bgm",
+     "start": 5.44,
+     "end": 13.0,
+     "confidence": 0.425,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_002",
+   "type": "talk_bgm",
+   "duration": 13.2,
+   "present": [
+    "bgm",
+    "dialogue"
+   ],
+   "rtf": 0.6162894675225923,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 17.582743885365947,
+     "baseline": 10.812123013931076,
+     "si_sdri": 6.77062087143487
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 13.187280529336885,
+     "baseline": 10.812123013931076,
+     "si_sdri": 2.3751575154058084
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 1.3257905946376727,
+     "baseline": -10.843694607259192,
+     "si_sdri": 12.169485201896864
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 75.13985542959647,
+     "baseline": 152.61081628026437,
+     "si_sdri": -77.47096085066791
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 15.914710563145821,
+     "baseline": 152.61081628026437,
+     "si_sdri": -136.69610571711854
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 13.18727871579813,
+     "baseline": 10.812123013931076,
+     "si_sdri": 2.375155701867053
+    },
+    "music": {
+     "si_sdr": 5.831275842060202,
+     "baseline": -10.843694607259192,
+     "si_sdri": 16.674970449319392
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 11,
+     "fp": 2,
+     "fn": 0,
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "f1": 0.9166666666666666
+    },
+    "bgm": {
+     "tp": 11,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.8461538461538461,
+     "f1": 0.9166666666666666
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 11,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.8461538461538461,
+     "f1": 0.9166666666666666
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 2
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 10.24,
+     "confidence": 0.39,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 1.28,
+     "end": 7.36,
+     "confidence": 0.502,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 8.0,
+     "end": 13.2,
+     "confidence": 0.572,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_003",
+   "type": "talk_bgm",
+   "duration": 17.3,
+   "present": [
+    "bgm",
+    "dialogue"
+   ],
+   "rtf": 0.5753408553283338,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 19.488539083384406,
+     "baseline": 9.09352373603815,
+     "si_sdri": 10.395015347346256
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 18.418585758584122,
+     "baseline": 9.09352373603815,
+     "si_sdri": 9.325062022545971
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 8.947721238318943,
+     "baseline": -8.985509399414527,
+     "si_sdri": 17.93323063773347
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 69.05579589940498,
+     "baseline": 151.95350141079314,
+     "si_sdri": -82.89770551138815
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 26.527009248871828,
+     "baseline": 151.95350141079314,
+     "si_sdri": -125.42649216192132
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 18.418577176083506,
+     "baseline": 9.09352373603815,
+     "si_sdri": 9.325053440045355
+    },
+    "music": {
+     "si_sdr": 9.990616520100087,
+     "baseline": -8.985509399414527,
+     "si_sdri": 18.976125919514615
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 1,
+     "precision": 1.0,
+     "recall": 0.8888888888888888,
+     "f1": 0.9411764705882353
+    },
+    "bgm": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "recall": 0.8333333333333334,
+     "f1": 0.9090909090909091
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "recall": 0.8333333333333334,
+     "f1": 0.9090909090909091
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 4.16,
+     "confidence": 0.451,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 1.92,
+     "end": 9.28,
+     "confidence": 0.526,
+     "flags": []
+    },
+    {
+     "category": "bgm",
+     "start": 8.64,
+     "end": 17.3,
+     "confidence": 0.439,
+     "flags": [
+      "role_uncertain"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scene_004",
+   "type": "talk_bgm",
+   "duration": 16.9,
+   "present": [
+    "bgm",
+    "dialogue"
+   ],
+   "rtf": 0.5785425739175469,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 16.74320463571467,
+     "baseline": 11.217341970428125,
+     "si_sdri": 5.525862665286544
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 13.82243227748516,
+     "baseline": 11.217341970428125,
+     "si_sdri": 2.6050903070570346
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 1.5927722804268862,
+     "baseline": -11.329249941553101,
+     "si_sdri": 12.922022221979987
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 77.98184547812446,
+     "baseline": 156.21878055589593,
+     "si_sdri": -78.23693507777148
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 19.6000636188273,
+     "baseline": 156.21878055589593,
+     "si_sdri": -136.61871693706863
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 13.822432187887237,
+     "baseline": 11.217341970428125,
+     "si_sdri": 2.6050902174591126
+    },
+    "music": {
+     "si_sdr": 4.369240177655856,
+     "baseline": -11.329249941553101,
+     "si_sdri": 15.698490119208957
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 11,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "recall": 0.7857142857142857,
+     "f1": 0.88
+    },
+    "bgm": {
+     "tp": 13,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "recall": 0.7647058823529411,
+     "f1": 0.8666666666666667
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 13,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "recall": 0.7647058823529411,
+     "f1": 0.8666666666666667
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 12.8,
+     "confidence": 0.548,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 1.97,
+     "end": 12.8,
+     "confidence": 0.536,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_005",
+   "type": "talk_bgm_sfx",
+   "duration": 18.0,
+   "present": [
+    "bgm",
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.5545429918501112,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 14.46052662058186,
+     "baseline": 10.300368071054844,
+     "si_sdri": 4.160158549527015
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 10.635653065852411,
+     "baseline": 1.7676187160240056,
+     "si_sdri": 8.868034349828406
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 9.000987553854522,
+     "baseline": -1.7364163527343626,
+     "si_sdri": 10.737403906588884
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 79.00270915869906,
+     "baseline": 150.423979477098,
+     "si_sdri": -71.42127031839892
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 11.354438187707412,
+     "baseline": 3.3978612829221984,
+     "si_sdri": 7.956576904785214
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 10.635653104136232,
+     "baseline": 1.7676187160240056,
+     "si_sdri": 8.868034388112227
+    },
+    "music": {
+     "si_sdr": 2.3430528165603985,
+     "baseline": -10.026855834276532,
+     "si_sdri": 12.36990865083693
+    },
+    "fx": {
+     "si_sdr": 7.901041133717571,
+     "baseline": -3.4445922290474424,
+     "si_sdri": 11.345633362765014
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 16,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "bgm": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 12,
+     "precision": 1.0,
+     "recall": 0.3333333333333333,
+     "f1": 0.5
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 12,
+     "precision": 1.0,
+     "recall": 0.3333333333333333,
+     "f1": 0.5
+    },
+    "sfx": {
+     "tp": 4,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "recall": 0.4,
+     "f1": 0.5714285714285714
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 2
+   },
+   "segments": [
+    {
+     "category": "dialogue",
+     "start": 1.81,
+     "end": 9.28,
+     "confidence": 0.551,
+     "flags": []
+    },
+    {
+     "category": "bgm",
+     "start": 8.0,
+     "end": 13.12,
+     "confidence": 0.309,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 11.52,
+     "end": 17.53,
+     "confidence": 0.548,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 13.12,
+     "end": 16.39,
+     "confidence": 0.658,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_006",
+   "type": "talk_bgm_sfx",
+   "duration": 19.3,
+   "present": [
+    "bgm",
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.5364847306760482,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 15.868781528801941,
+     "baseline": 5.58141214666245,
+     "si_sdri": 10.287369382139492
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 9.74478259018228,
+     "baseline": -0.7921399385298737,
+     "si_sdri": 10.536922528712154
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 10.733820856129102,
+     "baseline": 0.8744094757711609,
+     "si_sdri": 9.85941138035794
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 80.10273690575139,
+     "baseline": 152.42057685923524,
+     "si_sdri": -72.31783995348385
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 12.069795778543249,
+     "baseline": 3.088736412151862,
+     "si_sdri": 8.981059366391387
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 9.744782555670872,
+     "baseline": -0.7921399385298737,
+     "si_sdri": 10.536922494200745
+    },
+    "music": {
+     "si_sdr": 9.981213953690188,
+     "baseline": -5.581182704738422,
+     "si_sdri": 15.56239665842861
+    },
+    "fx": {
+     "si_sdr": 8.842041000235024,
+     "baseline": -3.0175708714296907,
+     "si_sdri": 11.859611871664715
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "bgm": {
+     "tp": 19,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 19,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "sfx": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "recall": 0.3333333333333333,
+     "f1": 0.5
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 18.88,
+     "confidence": 0.483,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 0.0,
+     "end": 6.08,
+     "confidence": 0.623,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 0.7,
+     "end": 2.04,
+     "confidence": 0.313,
+     "flags": [
+      "overlaps_music"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scene_007",
+   "type": "talk_bgm_sfx",
+   "duration": 10.1,
+   "present": [
+    "bgm",
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.7266528299539396,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 16.110256281005398,
+     "baseline": 12.087206954203545,
+     "si_sdri": 4.0230493268018535
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 8.696407581660818,
+     "baseline": 4.999048369430084,
+     "si_sdri": 3.697359212230734
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 2.967428729498356,
+     "baseline": -5.2098833322811355,
+     "si_sdri": 8.177312061779492
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 85.90422570577752,
+     "baseline": 154.80983698824744,
+     "si_sdri": -68.90561128246992
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 9.792643047130031,
+     "baseline": 6.525841162664148,
+     "si_sdri": 3.2668018844658837
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 8.696406952274366,
+     "baseline": 4.999048369430084,
+     "si_sdri": 3.6973585828442816
+    },
+    "music": {
+     "si_sdr": 2.0692244651317107,
+     "baseline": -12.338958652575975,
+     "si_sdri": 14.408183117707686
+    },
+    "fx": {
+     "si_sdr": 2.733039753167562,
+     "baseline": -6.690986024165256,
+     "si_sdri": 9.424025777332819
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 9,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 8,
+     "precision": NaN,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 8,
+     "precision": NaN,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "sfx": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6666666666666666
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "dialogue",
+     "start": 1.28,
+     "end": 10.06,
+     "confidence": 0.529,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 3.72,
+     "end": 6.06,
+     "confidence": 0.222,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_008",
+   "type": "talk_bgm_sfx",
+   "duration": 16.4,
+   "present": [
+    "bgm",
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.607624228407697,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 14.304563283282237,
+     "baseline": 10.489376240503994,
+     "si_sdri": 3.815187042778243
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 10.63730756860017,
+     "baseline": 4.142516020710576,
+     "si_sdri": 6.4947915478895935
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 6.043594172428136,
+     "baseline": -4.110343013668327,
+     "si_sdri": 10.153937186096464
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 73.08533980038588,
+     "baseline": 156.71071468014583,
+     "si_sdri": -83.62537487975995
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 10.734532812445543,
+     "baseline": 6.1649491926027835,
+     "si_sdri": 4.56958361984276
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 10.6373074637633,
+     "baseline": 4.142516020710576,
+     "si_sdri": 6.494791443052724
+    },
+    "music": {
+     "si_sdr": 2.9754311691215922,
+     "baseline": -10.385502794197883,
+     "si_sdri": 13.360933963319475
+    },
+    "fx": {
+     "si_sdr": 3.1874211221968847,
+     "baseline": -6.098641079191662,
+     "si_sdri": 9.286062201388546
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "bgm": {
+     "tp": 10,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "f1": 0.8333333333333334
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 10,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "f1": 0.8333333333333334
+    },
+    "sfx": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 4,
+     "precision": 1.0,
+     "recall": 0.3333333333333333,
+     "f1": 0.5
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 9.92,
+     "confidence": 0.573,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 0.0,
+     "end": 14.4,
+     "confidence": 0.536,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 10.1,
+     "end": 11.82,
+     "confidence": 0.251,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_009",
+   "type": "talk_bgm_sfx",
+   "duration": 17.6,
+   "present": [
+    "bgm",
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.5884455821730873,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 17.024253058526668,
+     "baseline": 11.47293152432384,
+     "si_sdri": 5.5513215342028275
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 11.354940279425485,
+     "baseline": 7.649231518295108,
+     "si_sdri": 3.705708761130377
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 3.5730274621898572,
+     "baseline": -7.749107500293439,
+     "si_sdri": 11.322134962483297
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 121.31726012969509,
+     "baseline": 151.6339330311107,
+     "si_sdri": -30.316672901415615
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 11.88119188796827,
+     "baseline": 10.613124066841376,
+     "si_sdri": 1.2680678211268948
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 11.354940199183392,
+     "baseline": 7.649231518295108,
+     "si_sdri": 3.705708680888285
+    },
+    "music": {
+     "si_sdr": 4.2666324296082445,
+     "baseline": -11.470784072286904,
+     "si_sdri": 15.737416501895147
+    },
+    "fx": {
+     "si_sdr": 0.5248719913460796,
+     "baseline": -10.757885966223313,
+     "si_sdri": 11.282757957569393
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 17,
+     "fp": 0,
+     "fn": 1,
+     "precision": 1.0,
+     "recall": 0.9444444444444444,
+     "f1": 0.9714285714285714
+    },
+    "bgm": {
+     "tp": 9,
+     "fp": 0,
+     "fn": 8,
+     "precision": 1.0,
+     "recall": 0.5294117647058824,
+     "f1": 0.6923076923076923
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 9,
+     "fp": 0,
+     "fn": 8,
+     "precision": 1.0,
+     "recall": 0.5294117647058824,
+     "f1": 0.6923076923076923
+    },
+    "sfx": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 5,
+     "precision": 0.5,
+     "recall": 0.16666666666666666,
+     "f1": 0.25
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 2
+   },
+   "segments": [
+    {
+     "category": "dialogue",
+     "start": 0.32,
+     "end": 11.84,
+     "confidence": 0.489,
+     "flags": []
+    },
+    {
+     "category": "bgm",
+     "start": 1.92,
+     "end": 10.88,
+     "confidence": 0.481,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 10.9,
+     "end": 12.14,
+     "confidence": 0.18,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 13.11,
+     "end": 17.29,
+     "confidence": 0.478,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_010",
+   "type": "talk_amb_sfx",
+   "duration": 13.9,
+   "present": [
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.619356923823734,
+   "tasks": {
+    "remove_music": {
+     "target_present": false,
+     "si_sdr": 29.72998451928705,
+     "baseline": 156.37622091784328,
+     "si_sdri": -126.64623639855623
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 16.181721676002194,
+     "baseline": 11.223372197476376,
+     "si_sdri": 4.958349478525818
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 3.7469218233013777,
+     "baseline": -11.190672911824276,
+     "si_sdri": 14.937594735125654
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 86.67271844057345,
+     "baseline": 156.37622091784328,
+     "si_sdri": -69.70350247726984
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 16.36613006295666,
+     "baseline": 11.223372197476376,
+     "si_sdri": 5.142757865480284
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 16.181709024897867,
+     "baseline": 11.223372197476376,
+     "si_sdri": 4.9583368274214905
+    },
+    "fx": {
+     "si_sdr": 3.8575175802283646,
+     "baseline": -11.190672911824276,
+     "si_sdri": 15.04819049205264
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 13,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 14,
+     "precision": NaN,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "dialogue",
+     "start": 1.57,
+     "end": 13.9,
+     "confidence": 0.567,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_011",
+   "type": "talk_amb_sfx",
+   "duration": 18.4,
+   "present": [
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.6170204152231632,
+   "tasks": {
+    "remove_music": {
+     "target_present": false,
+     "si_sdr": 28.209720797973166,
+     "baseline": 153.8211623100295,
+     "si_sdri": -125.61144151205635
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 13.865578452080939,
+     "baseline": 8.677050751739708,
+     "si_sdri": 5.188527700341231
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 4.3284049644819635,
+     "baseline": -8.498409899394222,
+     "si_sdri": 12.826814863876185
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 32.10309969054124,
+     "baseline": 153.8211623100295,
+     "si_sdri": -121.71806261948826
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 14.434926428752231,
+     "baseline": 8.677050751739708,
+     "si_sdri": 5.757875677012523
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 13.865578378051369,
+     "baseline": 8.677050751739708,
+     "si_sdri": 5.188527626311661
+    },
+    "fx": {
+     "si_sdr": 4.763171830817371,
+     "baseline": -8.498409899394222,
+     "si_sdri": 13.261581730211592
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "recall": 0.7272727272727273,
+     "f1": 0.8421052631578947
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "sfx": {
+     "tp": 5,
+     "fp": 0,
+     "fn": 13,
+     "precision": 1.0,
+     "recall": 0.2777777777777778,
+     "f1": 0.43478260869565216
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 19,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": NaN,
+     "f1": 0.0
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "noise",
+     "start": 0.0,
+     "end": 18.4,
+     "confidence": 0.8,
+     "flags": [
+      "hiss"
+     ]
+    },
+    {
+     "category": "dialogue",
+     "start": 0.96,
+     "end": 8.95,
+     "confidence": 0.538,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 9.25,
+     "end": 10.56,
+     "confidence": 0.364,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 15.04,
+     "end": 17.42,
+     "confidence": 0.501,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_012",
+   "type": "talk_amb_sfx",
+   "duration": 19.6,
+   "present": [
+    "dialogue",
+    "sfx"
+   ],
+   "rtf": 0.5592100839225613,
+   "tasks": {
+    "remove_music": {
+     "target_present": false,
+     "si_sdr": 21.788539755190385,
+     "baseline": 154.36321253102986,
+     "si_sdri": -132.57467277583947
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 13.847124538777994,
+     "baseline": 8.287980845994081,
+     "si_sdri": 5.559143692783913
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 4.637753123009513,
+     "baseline": -8.338064718389598,
+     "si_sdri": 12.97581784139911
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 94.81664770023949,
+     "baseline": 154.36321253102986,
+     "si_sdri": -59.54656483079037
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 15.31916729423335,
+     "baseline": 8.287980845994081,
+     "si_sdri": 7.03118644823927
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 13.847124512627438,
+     "baseline": 8.287980845994081,
+     "si_sdri": 5.559143666633357
+    },
+    "fx": {
+     "si_sdr": 6.190667623013406,
+     "baseline": -8.338064718389598,
+     "si_sdri": 14.528732341403003
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 12,
+     "fp": 0,
+     "fn": 1,
+     "precision": 1.0,
+     "recall": 0.9230769230769231,
+     "f1": 0.96
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "sfx": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 18,
+     "precision": 1.0,
+     "recall": 0.1,
+     "f1": 0.18181818181818182
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "dialogue",
+     "start": 1.28,
+     "end": 12.48,
+     "confidence": 0.539,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 17.16,
+     "end": 19.03,
+     "confidence": 0.392,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_013",
+   "type": "amb_sfx",
+   "duration": 19.9,
+   "present": [
+    "sfx"
+   ],
+   "rtf": 0.4316283710038842,
+   "tasks": {
+    "remove_music": {
+     "target_present": false,
+     "si_sdr": 34.035677460672474,
+     "baseline": 150.91879227108797,
+     "si_sdri": -116.88311481041549
+    },
+    "music_and_effects": {
+     "target_present": false,
+     "si_sdr": 53.87175398879103,
+     "baseline": 150.91879227108797,
+     "si_sdri": -97.04703828229694
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 81.15601293651696,
+     "baseline": 150.91879227108797,
+     "si_sdri": -69.76277933457101
+    }
+   },
+   "streams": {
+    "fx": {
+     "si_sdr": 33.920634382861444,
+     "baseline": 150.91879227108797,
+     "si_sdri": -116.99815788822653
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "sfx": {
+     "tp": 10,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6666666666666666
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "sfx",
+     "start": 0.34,
+     "end": 3.81,
+     "confidence": 0.247,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 4.5,
+     "end": 6.69,
+     "confidence": 0.247,
+     "flags": []
+    },
+    {
+     "category": "sfx",
+     "start": 11.54,
+     "end": 13.74,
+     "confidence": 0.215,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_014",
+   "type": "amb_sfx",
+   "duration": 18.3,
+   "present": [
+    "sfx"
+   ],
+   "rtf": 0.4248229141443805,
+   "tasks": {
+    "remove_music": {
+     "target_present": false,
+     "si_sdr": 7.602821180263795,
+     "baseline": 148.6587823649166,
+     "si_sdri": -141.0559611846528
+    },
+    "music_and_effects": {
+     "target_present": false,
+     "si_sdr": 61.67369982990807,
+     "baseline": 148.6587823649166,
+     "si_sdri": -86.98508253500853
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 72.74976583119252,
+     "baseline": 148.6587823649166,
+     "si_sdri": -75.90901653372407
+    }
+   },
+   "streams": {
+    "fx": {
+     "si_sdr": 7.602516748320424,
+     "baseline": 148.6587823649166,
+     "si_sdri": -141.05626561659616
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "sfx": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 17,
+     "precision": 1.0,
+     "recall": 0.10526315789473684,
+     "f1": 0.19047619047619047
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "sfx",
+     "start": 14.1,
+     "end": 15.33,
+     "confidence": 0.19,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_015",
+   "type": "amb_sfx",
+   "duration": 11.3,
+   "present": [
+    "sfx"
+   ],
+   "rtf": 0.41997244927735455,
+   "tasks": {
+    "remove_music": {
+     "target_present": false,
+     "si_sdr": 21.83704619277063,
+     "baseline": 152.07386787654733,
+     "si_sdri": -130.2368216837767
+    },
+    "music_and_effects": {
+     "target_present": false,
+     "si_sdr": 48.07641724867476,
+     "baseline": 152.07386787654733,
+     "si_sdri": -103.99745062787257
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 5.243547731581925,
+     "baseline": 152.07386787654733,
+     "si_sdri": -146.8303201449654
+    }
+   },
+   "streams": {
+    "fx": {
+     "si_sdr": 4.947099811719,
+     "baseline": 152.07386787654733,
+     "si_sdri": -147.12676806482833
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "sfx": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "recall": 0.16666666666666666,
+     "f1": 0.2857142857142857
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 12,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": NaN,
+     "f1": 0.0
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "noise",
+     "start": 0.0,
+     "end": 11.3,
+     "confidence": 0.8,
+     "flags": [
+      "hiss",
+      "rumble"
+     ]
+    },
+    {
+     "category": "sfx",
+     "start": 7.38,
+     "end": 8.64,
+     "confidence": 0.216,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_016",
+   "type": "music_fg",
+   "duration": 13.1,
+   "present": [
+    "music",
+    "sfx"
+   ],
+   "rtf": 0.44036568576142987,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": -7.558939378085217,
+     "baseline": -15.06079217341192,
+     "si_sdri": 7.501852795326704
+    },
+    "music_and_effects": {
+     "target_present": false,
+     "si_sdr": 67.83464226198717,
+     "baseline": 157.8164566676571,
+     "si_sdri": -89.98181440566992
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 68.9826055950719,
+     "baseline": 157.8164566676571,
+     "si_sdri": -88.83385107258519
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 8.042830084382436,
+     "baseline": 15.329988240015295,
+     "si_sdri": -7.287158155632859
+    }
+   },
+   "streams": {
+    "music": {
+     "si_sdr": 8.04283290627663,
+     "baseline": 15.329988240015295,
+     "si_sdri": -7.287155333738665
+    },
+    "fx": {
+     "si_sdr": -7.55893829470898,
+     "baseline": -15.06079217341192,
+     "si_sdri": 7.50185387870294
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 7,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": NaN,
+     "f1": 0.0
+    },
+    "music": {
+     "tp": 4,
+     "fp": 0,
+     "fn": 9,
+     "precision": 1.0,
+     "recall": 0.3076923076923077,
+     "f1": 0.47058823529411764
+    },
+    "music_any": {
+     "tp": 11,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.8461538461538461,
+     "f1": 0.9166666666666666
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "precision": NaN,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "music",
+     "start": 0.0,
+     "end": 3.84,
+     "confidence": 0.385,
+     "flags": []
+    },
+    {
+     "category": "bgm",
+     "start": 6.08,
+     "end": 13.1,
+     "confidence": 0.532,
+     "flags": [
+      "role_uncertain"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scene_017",
+   "type": "music_fg",
+   "duration": 15.7,
+   "present": [
+    "music"
+   ],
+   "rtf": 0.44323576483756877,
+   "tasks": {
+    "music_and_effects": {
+     "target_present": false,
+     "si_sdr": 28.531461316714886,
+     "baseline": 158.48680258621238,
+     "si_sdri": -129.9553412694975
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 65.92323401900485,
+     "baseline": 158.48680258621238,
+     "si_sdri": -92.56356856720753
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 33.043226311539826,
+     "baseline": 158.48680258621238,
+     "si_sdri": -125.44357627467255
+    }
+   },
+   "streams": {
+    "music": {
+     "si_sdr": 28.211138735880365,
+     "baseline": 158.48680258621238,
+     "si_sdri": -130.27566385033202
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 16,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": NaN,
+     "f1": 0.0
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 16,
+     "precision": NaN,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "music_any": {
+     "tp": 16,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 15.7,
+     "confidence": 0.586,
+     "flags": [
+      "role_uncertain"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scene_018",
+   "type": "music_fg",
+   "duration": 17.9,
+   "present": [
+    "music",
+    "sfx"
+   ],
+   "rtf": 0.5126900379884177,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": -3.7113319430498737,
+     "baseline": -18.288564105990652,
+     "si_sdri": 14.577232162940778
+    },
+    "music_and_effects": {
+     "target_present": false,
+     "si_sdr": 49.29047652194803,
+     "baseline": 159.91987479943057,
+     "si_sdri": -110.62939827748255
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 72.38318729497306,
+     "baseline": 159.91987479943057,
+     "si_sdri": -87.53668750445752
+    },
+    "remove_sfx": {
+     "target_present": true,
+     "si_sdr": 19.31583681925374,
+     "baseline": 18.643749091205574,
+     "si_sdri": 0.6720877280481652
+    }
+   },
+   "streams": {
+    "music": {
+     "si_sdr": 19.302004899004718,
+     "baseline": 18.643749091205574,
+     "si_sdri": 0.6582558077991436
+    },
+    "fx": {
+     "si_sdr": -3.6914380723406133,
+     "baseline": -18.288564105990652,
+     "si_sdri": 14.597126033650039
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": NaN,
+     "f1": 0.0
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 18,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": NaN,
+     "f1": 0.0
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 18,
+     "precision": NaN,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "music_any": {
+     "tp": 18,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "precision": NaN,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 17.9,
+     "confidence": 0.462,
+     "flags": [
+      "role_uncertain"
+     ]
+    },
+    {
+     "category": "dialogue",
+     "start": 12.82,
+     "end": 14.08,
+     "confidence": 0.281,
+     "flags": [
+      "unintelligible"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scene_019",
+   "type": "talk_noisy",
+   "duration": 12.5,
+   "present": [
+    "bgm",
+    "dialogue",
+    "noise"
+   ],
+   "rtf": 0.6377525711059571,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 17.554936648938334,
+     "baseline": 13.563162229094278,
+     "si_sdri": 3.991774419844056
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 9.644450301320907,
+     "baseline": 13.114348479457105,
+     "si_sdri": -3.469898178136198
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": -4.226685559764253,
+     "baseline": -13.357935305178255,
+     "si_sdri": 9.131249745414003
+    },
+    "remove_noise": {
+     "target_present": true,
+     "si_sdr": 24.813552398048362,
+     "baseline": 23.57923300661536,
+     "si_sdri": 1.2343193914330008
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 10.729709734282407,
+     "baseline": 154.02932201331072,
+     "si_sdri": -143.2996122790283
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 9.644450258202655,
+     "baseline": 13.114348479457105,
+     "si_sdri": -3.46989822125445
+    },
+    "music": {
+     "si_sdr": 2.4604972632094713,
+     "baseline": -13.799475919204431,
+     "si_sdri": 16.2599731824139
+    },
+    "noise": {
+     "si_sdr": -1.6458255312619385,
+     "baseline": -23.849773930081994,
+     "si_sdri": 22.203948398820057
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "bgm": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "precision": 1.0,
+     "recall": 0.5454545454545454,
+     "f1": 0.7058823529411765
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "precision": 1.0,
+     "recall": 0.5454545454545454,
+     "f1": 0.7058823529411765
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 13,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 2.88,
+     "confidence": 0.427,
+     "flags": []
+    },
+    {
+     "category": "noise",
+     "start": 0.0,
+     "end": 12.5,
+     "confidence": 0.8,
+     "flags": [
+      "hiss"
+     ]
+    },
+    {
+     "category": "dialogue",
+     "start": 1.6,
+     "end": 12.12,
+     "confidence": 0.512,
+     "flags": []
+    },
+    {
+     "category": "bgm",
+     "start": 6.08,
+     "end": 8.96,
+     "confidence": 0.388,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_020",
+   "type": "talk_noisy",
+   "duration": 19.4,
+   "present": [
+    "dialogue",
+    "noise"
+   ],
+   "rtf": 0.8218527454690836,
+   "tasks": {
+    "remove_music": {
+     "target_present": false,
+     "si_sdr": 26.071838740670326,
+     "baseline": 157.83982292788758,
+     "si_sdri": -131.76798418721725
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 12.83571229014999,
+     "baseline": 21.338434008141807,
+     "si_sdri": -8.502721717991816
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": -7.846546972844843,
+     "baseline": -20.526543634259816,
+     "si_sdri": 12.679996661414974
+    },
+    "remove_noise": {
+     "target_present": true,
+     "si_sdr": 26.964500140644255,
+     "baseline": 21.338434008141807,
+     "si_sdri": 5.626066132502448
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 14.650518075093512,
+     "baseline": 157.83982292788758,
+     "si_sdri": -143.18930485279407
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 12.835694472733248,
+     "baseline": 21.338434008141807,
+     "si_sdri": -8.502739535408558
+    },
+    "noise": {
+     "si_sdr": 6.466649712034683,
+     "baseline": -20.526543634259816,
+     "si_sdri": 26.9931933462945
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 18,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.9473684210526315,
+     "recall": 0.9473684210526315,
+     "f1": 0.9473684210526315
+    },
+    "bgm": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 20,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1
+   },
+   "segments": [
+    {
+     "category": "noise",
+     "start": 0.0,
+     "end": 19.4,
+     "confidence": 0.8,
+     "flags": [
+      "hum"
+     ]
+    },
+    {
+     "category": "dialogue",
+     "start": 1.79,
+     "end": 19.4,
+     "confidence": 0.512,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_021",
+   "type": "talk_noisy",
+   "duration": 14.5,
+   "present": [
+    "bgm",
+    "dialogue",
+    "noise"
+   ],
+   "rtf": 0.5616083638421421,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 18.106119052220922,
+     "baseline": 11.599439751278357,
+     "si_sdri": 6.506679300942565
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 17.33324231667482,
+     "baseline": 10.72606546456881,
+     "si_sdri": 6.60717685210601
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 5.841994624377373,
+     "baseline": -10.609036162292668,
+     "si_sdri": 16.45103078667004
+    },
+    "remove_noise": {
+     "target_present": true,
+     "si_sdr": 25.435413753552787,
+     "baseline": 18.715591660742824,
+     "si_sdri": 6.719822092809963
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 22.733816493689936,
+     "baseline": 152.37410789052967,
+     "si_sdri": -129.64029139683973
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 17.33324093942185,
+     "baseline": 10.72606546456881,
+     "si_sdri": 6.6071754748530385
+    },
+    "music": {
+     "si_sdr": 5.563487607122037,
+     "baseline": -11.464908866916621,
+     "si_sdri": 17.028396474038658
+    },
+    "noise": {
+     "si_sdr": 5.9416496664938485,
+     "baseline": -18.676951093456886,
+     "si_sdri": 24.618600759950734
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 11,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.9166666666666666,
+     "recall": 0.8461538461538461,
+     "f1": 0.88
+    },
+    "bgm": {
+     "tp": 13,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 13,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": NaN,
+     "f1": 0.0
+    },
+    "noise": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "gibberish": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 2
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 12.16,
+     "confidence": 0.429,
+     "flags": []
+    },
+    {
+     "category": "noise",
+     "start": 0.0,
+     "end": 14.5,
+     "confidence": 0.8,
+     "flags": [
+      "hiss"
+     ]
+    },
+    {
+     "category": "sfx",
+     "start": 0.04,
+     "end": 1.9,
+     "confidence": 0.158,
+     "flags": [
+      "overlaps_music"
+     ]
+    },
+    {
+     "category": "dialogue",
+     "start": 2.0,
+     "end": 9.24,
+     "confidence": 0.543,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 11.2,
+     "end": 14.4,
+     "confidence": 0.443,
+     "flags": []
+    }
+   ]
+  },
+  {
+   "id": "scene_022",
+   "type": "gibberish",
+   "duration": 15.2,
+   "present": [
+    "bgm",
+    "dialogue"
+   ],
+   "rtf": 1.3137469636766534,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 11.531530360522595,
+     "baseline": 8.71114528547041,
+     "si_sdri": 2.820385075052185
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 9.084624205694745,
+     "baseline": 8.71114528547041,
+     "si_sdri": 0.3734789202243345
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": -0.17644940609699106,
+     "baseline": -8.707897176721762,
+     "si_sdri": 8.531447770624771
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 89.56908446137916,
+     "baseline": 155.423867451754,
+     "si_sdri": -65.85478299037484
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 9.79440917490616,
+     "baseline": 155.423867451754,
+     "si_sdri": -145.62945827684786
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 9.084623861030154,
+     "baseline": 8.71114528547041,
+     "si_sdri": 0.3734785755597443
+    },
+    "music": {
+     "si_sdr": 0.2064148905325772,
+     "baseline": -8.707897176721762,
+     "si_sdri": 8.91431206725434
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 13,
+     "fp": 0,
+     "fn": 1,
+     "precision": 1.0,
+     "recall": 0.9285714285714286,
+     "f1": 0.9629629629629629
+    },
+    "bgm": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "recall": 0.5714285714285714,
+     "f1": 0.7272727272727273
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "recall": 0.5714285714285714,
+     "f1": 0.7272727272727273
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 3.52,
+     "confidence": 0.462,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 2.57,
+     "end": 10.24,
+     "confidence": 0.561,
+     "flags": [
+      "unintelligible",
+      "language_uncertain"
+     ]
+    },
+    {
+     "category": "bgm",
+     "start": 6.4,
+     "end": 9.28,
+     "confidence": 0.498,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 11.52,
+     "end": 14.72,
+     "confidence": 0.621,
+     "flags": [
+      "unintelligible",
+      "language_uncertain"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scene_023",
+   "type": "gibberish",
+   "duration": 14.6,
+   "present": [
+    "bgm",
+    "dialogue"
+   ],
+   "rtf": 1.2058533707710162,
+   "tasks": {
+    "remove_music": {
+     "target_present": true,
+     "si_sdr": 17.903447170765897,
+     "baseline": 11.599466673780212,
+     "si_sdri": 6.303980496985686
+    },
+    "dialogue_only": {
+     "target_present": true,
+     "si_sdr": 13.764991672928161,
+     "baseline": 11.599466673780212,
+     "si_sdri": 2.1655249991479497
+    },
+    "music_and_effects": {
+     "target_present": true,
+     "si_sdr": 0.9227078395757409,
+     "baseline": -11.804203184531888,
+     "si_sdri": 12.726911024107629
+    },
+    "remove_noise": {
+     "target_present": false,
+     "si_sdr": 77.0601963063269,
+     "baseline": 153.50963075914865,
+     "si_sdri": -76.44943445282175
+    },
+    "remove_sfx": {
+     "target_present": false,
+     "si_sdr": 16.188267387581725,
+     "baseline": 153.50963075914865,
+     "si_sdri": -137.32136337156692
+    }
+   },
+   "streams": {
+    "voice": {
+     "si_sdr": 13.764991190797403,
+     "baseline": 11.599466673780212,
+     "si_sdri": 2.1655245170171913
+    },
+    "music": {
+     "si_sdr": 5.268345109829884,
+     "baseline": -11.804203184531888,
+     "si_sdri": 17.072548294361773
+    }
+   },
+   "detection": {
+    "dialogue": {
+     "tp": 11,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.8461538461538461,
+     "f1": 0.9166666666666666
+    },
+    "bgm": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "music": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "music_any": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "sfx": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    },
+    "noise": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": NaN,
+     "recall": NaN,
+     "f1": NaN
+    }
+   },
+   "gibberish": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "tn": 0
+   },
+   "segments": [
+    {
+     "category": "bgm",
+     "start": 0.0,
+     "end": 14.6,
+     "confidence": 0.501,
+     "flags": []
+    },
+    {
+     "category": "dialogue",
+     "start": 1.92,
+     "end": 9.66,
+     "confidence": 0.473,
+     "flags": [
+      "unintelligible"
+     ]
+    },
+    {
+     "category": "dialogue",
+     "start": 12.13,
+     "end": 14.6,
+     "confidence": 0.603,
+     "flags": [
+      "unintelligible"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -99,6 +99,7 @@ def process_chunked(
             # Region of this chunk to emit: [s0 - half, s1 - half) except at edges.
             emit_a = s0 - half if idx > 0 else 0
             emit_b = s1 - half if idx < len(starts) - 1 else n
+            nxt: dict[str, np.ndarray] = {}
             for k in outputs:
                 seg = res[k][emit_a - a : emit_b - a].copy()
                 if pending is not None and half > 0:
@@ -107,13 +108,9 @@ def process_chunked(
                     seg[:w] = pending[k] * (1 - fade) + seg[:w] * fade
                 if idx < len(starts) - 1 and half > 0:
                     # Keep the tail [s1 - half, s1 + half) to blend with the next chunk.
-                    tail = res[k][s1 - half - a : min(s1 + half, b) - a]
-                    writers[k].write(seg)
-                    if pending is None:
-                        pending = {}
-                    pending[k] = tail
-                else:
-                    writers[k].write(seg)
+                    nxt[k] = res[k][s1 - half - a : min(s1 + half, b) - a]
+                writers[k].write(seg)
+            pending = nxt or None  # built per chunk: every output gets its own tail
             if on_progress:
                 on_progress((idx + 1) / len(starts))
     finally:

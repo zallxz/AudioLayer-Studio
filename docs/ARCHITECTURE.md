@@ -48,12 +48,12 @@ export is bit-for-bit the original audio. This is what makes removal honest and 
 music over an impact shows as three overlapping segments.
 
 **Uncertainty is data.** Low-confidence segments are kept and flagged (`uncertain`, `role_uncertain`,
-`overlaps_music_split_estimated`, `not_removable`, `heuristic_classifier`), and every analysis and
+`overlaps_music`, `not_removable`, `heuristic_classifier`), and every analysis and
 export returns a `limitations` list.
 
 **Adapters.** `Classifier`, `Separator` and ASR are small protocols (`classification/base.py`,
 `separation/base.py`). `core/components.py` picks implementations from config with fallbacks
-(PANNs → heuristic, Demucs → detection-only, Whisper → none).
+(PANNs → heuristic, separator → detection-only, Whisper → none).
 
 **Streaming I/O.** All audio processing reads/writes in blocks (`audio/io.py`); separation uses
 30 s chunks with 2 s cross-faded overlap; memory does not grow with file length (except Whisper,
@@ -77,7 +77,7 @@ backend/audiolayer/
   core/           schemas, store, service façade, pipeline, components, errors, path validation
   audio/          ffmpeg wrappers, streaming I/O, quality analyzers, waveform peaks
   classification/ classifier protocol + AudioSet mapping, PANNs, heuristic, segmenter, ASR
-  separation/     separator protocol, Demucs, denoise chain, routing, mixer
+  separation/     separator protocol, MRX (default), Demucs (opt-in), denoiser, routing, mixer
   export/         exporter, reports (JSON/CSV/SRT/Audacity labels)
   models/         vendored PANNs architecture, model registry/downloader, AudioSet label list
   workers/        background job manager

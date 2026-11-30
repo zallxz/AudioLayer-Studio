@@ -18,7 +18,16 @@ from ..audio import io as aio
 from ..audio import quality
 from ..audio.peaks import compute_peaks
 from ..classification.base import FrameProbs
-from ..classification.segmenter import assign_music_role, envelope, refine_boundaries, segment_track
+from ..classification.segmenter import (
+    SFX_STEM,
+    SFX_STEM_ABS_DB,
+    SFX_STEM_BOOST,
+    SFX_STEM_REL_DB,
+    assign_music_role,
+    envelope,
+    refine_boundaries,
+    segment_track,
+)
 from ..config import Settings
 from ..models.registry import MODELS
 from ..separation import denoise, routing
@@ -126,33 +135,47 @@ def analyze(store: ProjectStore, settings: Settings, comps: Components, project_
         pass
     elif separated:
         assert comps.separator is not None
-        # 2) neural separation: vocals / accompaniment ---------------------------
+        # 2) noise removal on the master, then neural separation of the clean signal ------
+        force = opts.denoise == "on"
+        use_noise = opts.denoise != "off" and (profile.has_removable_noise or force)
+        steps = denoise.describe(profile, force) if use_noise else []
+        sep_input, noise_src = master, None
+        if use_noise:
+            t = time.time()
+            ctx.stage("denoise", 0.08, 0.14, "Removing measured noise (hum, hiss, rumble)")
+            sep_input, noise_src = sep_dir / "denoised_master.wav", streams_dir / "_noise.wav"
+            denoise.clean_master(master, sep_input, noise_src, profile, force=force, on_progress=ctx.progress,
+                                 check_cancel=ctx.check_cancel)
+            models.append(ModelUse(role="noise reduction", name="; ".join(steps), license=MODELS["denoise"].license))
+            timings["denoise"] = time.time() - t
         t = time.time()
-        ctx.stage("separation", 0.08, 0.55, f"Separating sources with {comps.separator.name}")
-        sep = comps.separator.separate(master, sep_dir, on_progress=ctx.progress, check_cancel=ctx.check_cancel)
+        ctx.stage("separation", 0.14, 0.55, f"Separating sources with {comps.separator.name}")
+        sep = comps.separator.separate(sep_input, sep_dir, on_progress=ctx.progress, check_cancel=ctx.check_cancel)
         models.append(ModelUse(role="separation", name=comps.separator.name, license=comps.separator.license))
         timings["separation"] = time.time() - t
 
         # 3) classify each separated signal (overlap-aware) ------------------------
         t = time.time()
         ctx.stage("classification", 0.55, 0.75, f"Detecting sound events with {clf.name}")
-        fp_voice = clf.frame_probs(sep["vocals"], ctx.sub(0, 0.5), ctx.check_cancel)
-        fp_acc = clf.frame_probs(sep["accompaniment"], ctx.sub(0.5, 1.0), ctx.check_cancel)
+        dme = "music" in sep and "sfx" in sep  # dialogue/music/effects separator (MRX)
+        fp_voice = clf.frame_probs(sep["vocals"], ctx.sub(0, 0.4), ctx.check_cancel)
+        fp_acc = clf.frame_probs(sep["accompaniment"], ctx.sub(0.4, 0.75 if dme else 1.0), ctx.check_cancel)
+        # effects are classified on their own stem (no music on top) when the separator provides one
+        fp_fx = clf.frame_probs(sep["sfx"], ctx.sub(0.75, 1.0), ctx.check_cancel) if dme else None
         timings["classification"] = time.time() - t
 
-        # 4) noise chain + stream routing --------------------------------------
+        # 4) stream routing ----------------------------------------------------------
         t = time.time()
-        force = opts.denoise == "on"
-        use_noise = opts.denoise != "off" and (profile.has_removable_noise or force)
-        chain = denoise.build_chain(profile, sr, force=force) if use_noise else None
-        steps = denoise.describe(profile, force) if use_noise else []
-        if steps:
-            models.append(ModelUse(role="noise reduction", name="; ".join(steps),
-                                   license=MODELS["noisereduce"].license + " / BSD (scipy)"))
         ctx.stage("routing", 0.75, 0.85, "Building category streams")
         w = routing.weights(fp_voice, fp_acc)
-        streams = routing.build_streams(sep["vocals"], sep["accompaniment"], streams_dir, w, fp_acc.hop, chain,
-                                        on_progress=ctx.progress, check_cancel=ctx.check_cancel)
+        if dme:
+            streams = routing.build_streams_dme(sep["vocals"], sep["music"], sep["sfx"], streams_dir, w, fp_acc.hop,
+                                                noise_src, on_progress=ctx.progress, check_cancel=ctx.check_cancel)
+        else:
+            streams = routing.build_streams(sep["vocals"], sep["accompaniment"], streams_dir, w, fp_acc.hop,
+                                            noise_src, on_progress=ctx.progress, check_cancel=ctx.check_cancel)
+        if noise_src is not None:
+            noise_src.unlink(missing_ok=True)
         timings["routing"] = time.time() - t
 
         # 5) segments ---------------------------------------------------------------
@@ -166,7 +189,18 @@ def analyze(store: ProjectStore, settings: Settings, comps: Components, project_
         cal = bool(clf.calibrated)
         dlg = segment_track(fp_voice, "dialogue", "dialogue", "voice", {"dialogue"}, cal)
         mus = segment_track(music_fp, "music", "bgm", "music", {"music", "singing"}, cal)
-        fx = segment_track(fp_acc, "sfx", "sfx", "fx", {"sfx"}, cal)
+        if fp_fx is not None:
+            # level evidence: the effects stream carries real energy (within 10 dB of the mix) → effects
+            env_fx, env_mx = _stream_env(streams["fx"], fp_fx.hop), _stream_env(master, fp_fx.hop)
+            k = min(len(env_fx), len(env_mx), len(fp_fx.probs["sfx"]))
+            rel_fx = 20 * np.log10((env_fx[:k] + 1e-9) / (env_mx[:k] + 1e-9))
+            fx_on = (rel_fx > SFX_STEM_REL_DB) & (20 * np.log10(env_fx[:k] + 1e-9) > SFX_STEM_ABS_DB)
+            p_fx = fp_fx.probs["sfx"].copy()
+            p_fx[:k] = np.where(fx_on, np.maximum(p_fx[:k], SFX_STEM_BOOST * (p_fx[:k] > 0.02)), p_fx[:k])
+            fx_src = FrameProbs(hop=fp_fx.hop, probs={**fp_fx.probs, "sfx": p_fx}, top_labels=fp_fx.top_labels)
+            fx = segment_track(fx_src, "sfx", "sfx", "fx", {"sfx"}, cal, params=SFX_STEM)
+        else:
+            fx = segment_track(fp_acc, "sfx", "sfx", "fx", {"sfx"}, cal)
         # relative level of music stream vs the mix, per classifier frame
         env_mix = _stream_env(master, fp_acc.hop)
         env_music = _stream_env(streams["music"], fp_acc.hop)
@@ -178,7 +212,7 @@ def analyze(store: ProjectStore, settings: Settings, comps: Components, project_
         for s in fx:
             a, b = int(s.start / fp_acc.hop), int(s.end / fp_acc.hop) + 1
             if np.any(overlap[a:b]):
-                s.flags.append("overlaps_music_split_estimated")
+                s.flags.append("overlaps_music_split_estimated" if not dme else "overlaps_music")
         envs = {"voice": _stream_env(streams["voice"]), "fx": _stream_env(streams["fx"])}
         for s in dlg:
             refine_boundaries(s, envs["voice"], 0.01)
@@ -201,6 +235,11 @@ def analyze(store: ProjectStore, settings: Settings, comps: Components, project_
                 f"{n_overlap} sound-effect segment(s) overlap music. The separator splits voice from "
                 "everything else; music vs effects inside the accompaniment is a soft time-based estimate "
                 "there, so some music may remain in SFX (and vice versa)."
+            )
+        if dme and any("overlaps_music" in s.flags for s in fx):
+            limitations.append(
+                "Some sound effects play over music. Music and effects are separated by a neural model (MRX) "
+                "trained on film soundtracks; expect some bleed between the two where they overlap."
             )
         if profile.clipping_regions:
             limitations.append("Clipping is baked into the waveform; it is marked but cannot be removed.")

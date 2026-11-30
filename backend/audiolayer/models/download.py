@@ -7,14 +7,17 @@ from collections.abc import Callable
 from ..config import Settings
 from .registry import MODELS, ensure_weights
 
-DEFAULT = ("panns", "demucs", "faster-whisper")
-CLOUD = ("panns-onnx", "demucs-onnx", "faster-whisper")
+DEFAULT = ("panns", "mrx", "faster-whisper")
+CLOUD = ("panns-onnx", "mrx-onnx", "faster-whisper")
 
 
 def default_keys(settings: Settings) -> tuple[str, ...]:
     from ..core.components import pick_engine
 
-    return CLOUD if pick_engine(settings) == "onnx" else DEFAULT
+    keys: tuple[str, ...] = CLOUD if pick_engine(settings) == "onnx" else DEFAULT
+    if settings.separator == "demucs":  # legacy separator on request
+        keys = tuple("demucs-onnx" if k == "mrx-onnx" else "demucs" if k == "mrx" else k for k in keys)
+    return keys
 
 
 def download(settings: Settings, keys: tuple[str, ...] | list[str] = DEFAULT,
@@ -24,7 +27,7 @@ def download(settings: Settings, keys: tuple[str, ...] | list[str] = DEFAULT,
             raise ValueError(f"unknown model {key!r}; choose from {list(MODELS)}")
         spec = MODELS[key]
         log(f"→ {spec.name} [{spec.license}] (~{spec.size_mb} MB)")
-        if key in ("panns", "panns-onnx", "demucs-onnx", "whisper-base-mirror"):
+        if key in ("panns", "panns-onnx", "demucs-onnx", "mrx", "mrx-onnx", "whisper-base-mirror"):
             log(f"   {ensure_weights(spec, settings.model_dir, allow_download=True)}")
         elif key == "demucs":
             from demucs.pretrained import get_model
@@ -36,5 +39,5 @@ def download(settings: Settings, keys: tuple[str, ...] | list[str] = DEFAULT,
 
             WhisperAsr(settings)._model()  # Hugging Face first, GitHub mirror as fallback
             log(f"   whisper-{settings.whisper_model} ready")
-        elif key == "noisereduce":
+        elif key == "denoise":
             log("   no weights needed")

@@ -9,7 +9,7 @@ removal can be scored exactly, and every sound's start/end is labelled, so detec
 ```bash
 pip install -e ".[cloud,dev]"            # or ".[ml,dev]" for the PyTorch engine
 audiolayer models download
-python -m bench.run --engine onnx         # builds the scenes on first run (~600 MB download), ≈ 1 h on 2 CPUs
+python -m bench.run --engine onnx         # builds the scenes on first run (~600 MB download), ≈ 30 min on 2 CPUs
 python -m bench.run --engine onnx --subset ci --tag ci    # one scene per type (7 scenes)
 python -m bench.check bench/results/ci.json               # regression gate used by CI
 ```
@@ -17,7 +17,7 @@ python -m bench.check bench/results/ci.json               # regression gate used
 Results land in `bench/results/<tag>.json` (every number, every scene) and `<tag>.md` (summary).
 Current numbers: [`docs/BENCHMARK.md`](../docs/BENCHMARK.md).
 
-## Scenes (`alb-v1`, seed 1234 → 24 scenes, 10–20 s each)
+## Scenes (`alb-v2`, seed 1234 → 24 scenes, 10–20 s each)
 
 | Type | Count | What's in it | What it tests |
 |---|---|---|---|
@@ -29,7 +29,8 @@ Current numbers: [`docs/BENCHMARK.md`](../docs/BENCHMARK.md).
 | `talk_noisy` | 3 | dialogue + hiss and/or 50/60 Hz hum (± music) | noise removal without eating speech |
 | `gibberish` | 2 | 3 utterances, one time-reversed (unintelligible) + music | the gibberish flag |
 
-Dialogue alternates Indonesian and English. Levels: dialogue −25…−21 dB RMS; music, effects and noise
+Dialogue alternates Indonesian and English; recordings that carry mains hum are skipped (v2 — in v1,
+15 of the first 24 Indonesian ones did, which made hum removal look like damage). Levels: dialogue −25…−21 dB RMS; music, effects and noise
 relative to it; the mixture is peak-normalised to −1 dBFS with the same gain on every stem, so
 `mixture = Σ stems` exactly.
 

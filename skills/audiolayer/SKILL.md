@@ -5,8 +5,8 @@ description: Clean up the audio of AI-generated videos (Veo, Sora, Kling, Wan, R
 
 # AudioLayer — AI-video audio cleanup
 
-AudioLayer Studio (https://github.com/zallxz/AudioLayer-Studio): FFmpeg + Demucs (separation) + PANNs
-(sound-event detection) + Whisper (speech). It never modifies the original file. It runs either on the
+AudioLayer Studio (https://github.com/zallxz/AudioLayer-Studio): FFmpeg + MERL MRX (dialogue / music /
+effects separation, MIT) + PANNs (sound-event detection) + Whisper (speech) + a hum/hiss/rumble remover. It never modifies the original file. It runs either on the
 user's computer (MCP / CLI) or **directly in Claude's own code sandbox with nothing installed by the
 user** (torch-free "cloud" engine, section 5).
 Categories: `dialogue`, `bgm` (music under the scene), `sfx` (effects + intentional ambience),
@@ -29,7 +29,7 @@ Categories: `dialogue`, `bgm` (music under the scene), `sfx` (effects + intentio
 When the user gives a file without saying exactly what to remove, don't ask anything first:
 
 1. **Detect right away** — run the analysis (MCP `analyze_media`, or `audiolayer analyze "<file>" --json`).
-   Tell the user in one line that it's running and roughly how long (≈1.5× the clip length on CPU).
+   Tell the user in one line that it's running and roughly how long (≈1× the clip length on CPU).
 2. **Show what was found**, briefly, in the user's language: each category present with its time ranges
    (e.g. "Musik latar 0:00–0:20", "Dialog 0:03–0:11: “With her white paint…”"), dialogue flagged as
    gibberish, uncertain segments, and audio problems (hiss, hum, clipping, loudness).
@@ -49,6 +49,17 @@ When the user gives a file without saying exactly what to remove, don't ask anyt
 If the request already says what to do ("hapus musiknya, export buat TikTok"), skip step 3 and act,
 then still report what was found and removed. If the user corrects a label ("that's a song, not BGM"),
 relabel it before exporting.
+
+**Use your own eyes and judgment where the tool is unsure** (no extra models needed):
+- A music segment flagged `role_uncertain` and the input is a video → grab 3 frames from inside that
+  segment (`ffmpeg -ss <t> -i "<file>" -frames:v 1 /tmp/f1.jpg`, …), look at them, and say whether someone
+  sings or plays on screen (→ foreground `music`) or not (→ `bgm`); relabel accordingly and tell the user why.
+- Dialogue flagged `unintelligible`: read its transcript — real words in an unexpected language are not
+  gibberish; say so instead of muting them.
+- If, after removing music, the user says the voice still has music in it, you may offer the **hybrid**
+  separator (`AUDIOLAYER_SEPARATOR=hybrid`, re-run `analyze`): cleaner dialogue under music, ≈2.5× slower,
+  but its htdemucs weights have **no clear licence** — first ask whether the video is for commercial use,
+  and only use it if it is not (or the user accepts that risk).
 
 ## 3. Translate the request
 
@@ -72,7 +83,7 @@ Several wishes combine: e.g. remove music **and** mute gibberish **and** normali
 1. `analyze_media(file_path=...)` → returns `project_id`, `job_id`. If you get `[forbidden] … outside
    the allowed input folders`, ask the user to put the file in the folder named in the hint (or run
    `audiolayer setup-claude --input-dir <folder>` and restart Claude Desktop).
-2. Poll `get_processing_status(job_id)` every few seconds until `succeeded`/`failed` (roughly 1.5× the
+2. Poll `get_processing_status(job_id)` every few seconds until `succeeded`/`failed` (roughly 1× the
    clip length on a CPU). Don't claim results before it succeeds.
 3. `get_analysis` and `list_audio_segments` → summarize for the user: what is where (times), problems
    found, segments flagged `uncertain`, `role_uncertain`, `unintelligible`.
@@ -84,7 +95,7 @@ Several wishes combine: e.g. remove music **and** mute gibberish **and** normali
 
 ## 5. Cloud mode — run in Claude's sandbox (nothing for the user to install)
 
-Setup (once per conversation; ~1–2 min; downloads ≈300 MB of PyPI wheels and ≈400 MB of model weights
+Setup (once per conversation; ~1–2 min; downloads ≈300 MB of PyPI wheels and ≈370 MB of model weights
 from GitHub — no PyTorch, no Hugging Face):
 
 ```bash
@@ -104,7 +115,7 @@ audiolayer clean --project <project_id> --remove bgm,music --mute-gibberish \
   --loudness youtube --video --out /mnt/user-data/outputs/clip_clean   # apply choices, no re-analysis
 ```
 
-Notes: processing is ~1.5–2× the clip length on the sandbox CPU — use generous command timeouts and
+Notes: analysis takes ~1× the clip length on the sandbox CPU (peak RAM ≈1.7 GB for a 20 s clip) — use generous command timeouts and
 `--no-transcribe` for long clips if speed matters. FFmpeg comes from the `imageio-ffmpeg` wheel when the
 sandbox has none. If `pip install` or the model download fails with a network error, code execution or
 its network access is turned off: tell the user to enable *Code execution* and allow at least package
@@ -139,9 +150,11 @@ plainly instead of presenting them as reliable.
 
 - Lead with what was found (categories + time ranges, transcript snippets, problems) and what was removed.
 - Always pass on the `limitations` list. Known weak spots: music and SFX that sound **at the same time**
-  are only approximately split (`overlaps_music_split_estimated`); percussive SFX can be detected as
-  music; BGM vs. foreground music is a judgment (`role_uncertain`); gibberish detection is a confidence
-  hint; clipping and muffled (band-limited) audio cannot be repaired.
+  bleed a little into each other (`overlaps_music`); dialogue under loud music keeps some music
+  (see the hybrid option above); BGM vs. foreground music is a judgment (`role_uncertain`); gibberish
+  detection is a confidence hint; steady ambience (rain, wind) can be mistaken for hiss — if "noise"
+  removal would take out rain or wind the user wants, keep `noise`; clipping and muffled (band-limited)
+  audio cannot be repaired.
 - Suggest the user listens (web app A/B toggle: `audiolayer web`) before publishing.
 - Never say the separation is perfect or lossless; never invent outputs or timings.
 

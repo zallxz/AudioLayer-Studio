@@ -53,7 +53,7 @@ untuk klip panjang minta Claude memakai `--no-transcribe` agar lebih cepat.
    powershell -ExecutionPolicy Bypass -File install.ps1  # Windows
    ```
    Installer otomatis: membuat virtual environment, memasang PyTorch + AudioLayer, mengunduh model AI
-   (± 550 MB), membuat tombol peluncur, dan **menyambungkan ke Claude Desktop** (+ Claude Code kalau ada).
+   (± 575 MB), membuat tombol peluncur, dan **menyambungkan ke Claude Desktop** (+ Claude Code kalau ada).
    Node.js tidak wajib — tampilan web sudah ikut terpasang.
 3. **Pakai**:
    - **Aplikasi web** → klik dua kali `AudioLayer.command` (Mac/Linux) atau `AudioLayer.bat` (Windows).
@@ -202,7 +202,7 @@ cd ..
 python scripts/download_models.py
 ```
 
-Ini mengunduh ± 550 MB: PANNs (pendeteksi suara), Demucs (pemisah suara), Whisper (transkripsi).
+Ini mengunduh ± 575 MB: PANNs (pendeteksi suara), MRX (pemisah dialog / musik / efek), Whisper (transkripsi).
 Kalau langkah ini dilewati, model tetap terunduh otomatis saat analisis pertama.
 
 Cek status model:

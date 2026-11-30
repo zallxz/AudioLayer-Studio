@@ -1,7 +1,7 @@
 """Real-model integration test (opt-in): ``pytest -m models``.
 
 Needs the ``ml`` extra, model weights (downloaded on first run) and network access for the
-demo audio. It runs PANNs + Demucs + faster-whisper on a synthetic scene with known ground
+demo audio. It runs PANNs + MRX + faster-whisper on a synthetic scene with known ground
 truth and checks *measured* behaviour — it does not assume quality.
 """
 
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="module")
 def demo(tmp_path_factory) -> Path:
-    if importlib.util.find_spec("torch") is None or importlib.util.find_spec("demucs") is None:
+    if importlib.util.find_spec("torch") is None or importlib.util.find_spec("torchlibrosa") is None:
         pytest.skip("ml extra not installed")
     out = tmp_path_factory.mktemp("demo")
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "make_demo_media.py"), str(out)], capture_output=True, text=True)

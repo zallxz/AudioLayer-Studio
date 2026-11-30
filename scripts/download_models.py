@@ -2,7 +2,7 @@
 """Download / pre-cache model weights. Same as `audiolayer models download`.
 
     python scripts/download_models.py            # all models
-    python scripts/download_models.py panns demucs faster-whisper
+    python scripts/download_models.py panns mrx faster-whisper
     python scripts/download_models.py --list     # show status, sizes and licenses
 """
 

@@ -75,6 +75,10 @@ def analyze(master: Path, media: MediaInfo, loud: Loudness | None = None) -> tup
     nfft_long = 32768
     welch = np.zeros(nfft_long // 2 + 1)
     welch_count = 0
+    freqs_long = np.fft.rfftfreq(nfft_long, 1 / sr)
+    low_bins = int(np.searchsorted(freqs_long, 700.0))
+    win_low: list[np.ndarray] = []  # per-window power below 700 Hz (hum stationarity)
+    win_rumble: list[float] = []    # per-window share of energy below 35 Hz
     rms_l: list[float] = []
     clip_l: list[int] = []
     hf_l: list[float] = []
@@ -105,8 +109,12 @@ def analyze(master: Path, media: MediaInfo, loud: Loudness | None = None) -> tup
                 identical = False
         for f0 in range(0, len(mono) - nfft_long + 1, nfft_long):
             seg = mono[f0 : f0 + nfft_long] * win_l
-            welch += np.abs(np.fft.rfft(seg)) ** 2
+            pw = np.abs(np.fft.rfft(seg)) ** 2
+            welch += pw
             welch_count += 1
+            win_low.append(pw[:low_bins].copy())
+            tot = float(np.sum(pw[freqs_long > 20])) + EPS
+            win_rumble.append(float(np.sum(pw[(freqs_long > 5) & (freqs_long < 35)])) / tot)
         for f0 in range(0, len(mono), hop):
             fr = mono[f0 : f0 + hop]
             if len(fr) < hop // 2:
@@ -167,42 +175,23 @@ def analyze(master: Path, media: MediaInfo, loud: Loudness | None = None) -> tup
         spec = welch / welch_count
         freqs = np.fft.rfftfreq(nfft_long, 1 / sr)
         spec_db = 10 * np.log10(spec + EPS)
-        best: tuple[float, float] | None = None
-        for mains in (50.0, 60.0):
-            hits: int = 0
-            fund: float = 0.0
-            strength: list[float] = []
-            for k in range(1, 6):
-                f = mains * k
-                i = int(round(f / (freqs[1])))
-                lo, hi = max(1, i - 40), min(len(spec_db) - 1, i + 40)
-                local = np.median(spec_db[lo:hi])
-                pk = np.max(spec_db[max(1, i - 1) : i + 2])
-                # a mains hum line is narrow: the peak must sit on the exact mains frequency
-                narrow = pk - max(spec_db[max(1, i - 4)], spec_db[min(len(spec_db) - 1, i + 4)]) > 6
-                if pk - local > 12 and narrow:
-                    hits += 1
-                    strength.append(float(pk - local))
-                    if k == 1:
-                        fund = float(pk - local)
-            if (hits >= 2 or fund >= 12) and strength and (best is None or np.mean(strength) > best[1]):
-                best = (mains, float(np.mean(strength)))
+        best = _detect_hum(spec_db, freqs, win_low)
         if best:
             prof.hum_hz, prof.hum_strength_db = best
             issues.append(QualityIssue(
                 kind="hum", severity="warning", title=f"Mains hum ({best[0]:.0f} Hz)",
-                detail=f"Tonal hum at {best[0]:.0f} Hz and harmonics ({best[1]:.0f} dB above the local spectrum). "
-                "Removable with the Noise category (notch filters).",
+                detail=f"Tonal hum at {best[0]:.0f} Hz and harmonics ({best[1]:.0f} dB above the local spectrum), "
+                "steady through the clip. Removable with the Noise category (notch filters).",
                 fix="remove_noise", metrics={"fundamental_hz": best[0], "prominence_db": round(best[1], 1)},
             ))
-        total_e = float(np.sum(spec[freqs > 20])) + EPS
-        low_e = float(np.sum(spec[(freqs > 5) & (freqs < 35)]))
-        if low_e / total_e > 0.08:
+        rum = np.array(win_rumble)
+        # rumble is a steady floor; a thunder clap or an explosion only lifts a few windows
+        if len(rum) and float(np.median(rum)) > 0.08 and float(np.mean(rum > 0.08)) >= 0.7:
             prof.rumble = True
             issues.append(QualityIssue(
                 kind="rumble", severity="warning", title="Low-frequency rumble",
-                detail="Significant energy below 35 Hz (rumble/handling noise). Removable with the Noise category.",
-                fix="remove_noise", metrics={"ratio": round(low_e / total_e, 3)},
+                detail="Steady energy below 35 Hz (rumble/handling noise). Removable with the Noise category.",
+                fix="remove_noise", metrics={"ratio": round(float(np.median(rum)), 3)},
             ))
         smooth = np.convolve(spec_db, np.ones(31) / 31, mode="same")
         ref = np.max(smooth[(freqs > 100) & (freqs < 4000)])
@@ -288,3 +277,74 @@ def analyze(master: Path, media: MediaInfo, loud: Loudness | None = None) -> tup
                 fix="loudness_preset", metrics=loud.model_dump(),
             ))
     return issues, segs, prof
+
+
+HUM_TOL_HZ = 0.5        # mains lines sit on exact multiples; equal-tempered notes are ≥ 1.7 Hz away
+HUM_STEADY = 0.7        # share of analysis windows in which a line must be present
+HUM_PROM_DB = 10.0      # line height above the local spectrum (exactness + steadiness keep this safe)
+
+
+def _peak_hz(spec_db: np.ndarray, freqs: np.ndarray, f: float) -> tuple[float, int]:
+    """Frequency of the local maximum near ``f`` (parabolic interpolation) and its bin."""
+    df = freqs[1]
+    i = int(round(f / df))
+    lo, hi = max(1, i - 2), min(len(spec_db) - 2, i + 2)
+    j = lo + int(np.argmax(spec_db[lo: hi + 1]))
+    a, b, c = spec_db[j - 1], spec_db[j], spec_db[j + 1]
+    den = a - 2 * b + c
+    off = 0.5 * (a - c) / den if den < 0 else 0.0
+    return float((j + off) * df), j
+
+
+def _detect_hum(spec_db: np.ndarray, freqs: np.ndarray, win_low: list[np.ndarray]) -> tuple[float, float] | None:
+    """Mains hum = narrow lines on exact 50/60 Hz multiples that are present through the whole clip.
+
+    Music and ambience also put narrow peaks near 100/150/200 Hz (bass notes, drones), which a plain
+    long-term spectrum mistakes for hum; removing that "hum" notches the fundamental of male voices.
+    The test therefore runs on the *floor* spectrum (20th percentile over ~0.7 s windows): notes that
+    come and go drop out of it, a steady mains line stays, and stays narrow.
+    """
+    if len(win_low) >= 3:
+        floor = 10 * np.log10(np.percentile(np.array(win_low), 20, axis=0) + EPS)
+        wl = 10 * np.log10(np.array(win_low) + EPS)
+    else:
+        floor, wl = spec_db[: len(win_low[0]) if win_low else len(spec_db)], None
+    n = len(floor)
+    best: tuple[float, float] | None = None
+    for mains in (50.0, 60.0):
+        lines: list[float] = []
+        fund = 0.0
+        for k in range(1, 6):
+            f = mains * k
+            if f / freqs[1] >= n - 45:
+                break
+            pf, j = _peak_hz(floor, freqs, f)
+            if abs(pf - f) > HUM_TOL_HZ:
+                continue
+            prom = float(floor[j] - np.median(floor[max(1, j - 40): j + 40]))
+            narrow = floor[j] - max(floor[max(1, j - 4)], floor[j + 4]) > 6
+            if prom < HUM_PROM_DB or not narrow:
+                continue
+            if wl is not None:
+                w_prom = wl[:, j - 1: j + 2].max(axis=1) - np.median(wl[:, max(1, j - 40): j + 40], axis=1)
+                if float(np.mean(w_prom > 6)) < HUM_STEADY:
+                    continue  # comes and goes → a musical note or an event, not mains hum
+            lines.append(prom)
+            if k == 1:
+                fund = prom
+        if (len(lines) >= 2 or fund >= HUM_PROM_DB) and lines and (best is None or np.mean(lines) > best[1]):
+            best = (mains, float(np.mean(lines)))
+    return best
+
+
+def mains_hum(x: np.ndarray, sr: int) -> tuple[float, float] | None:
+    """Standalone hum test for a mono signal: (mains Hz, prominence dB) or None."""
+    n = 32768
+    if len(x) < n:
+        return None
+    w = np.hanning(n)
+    freqs = np.fft.rfftfreq(n, 1 / sr)
+    lb = int(np.searchsorted(freqs, 700.0))
+    pws = [np.abs(np.fft.rfft(x[i: i + n] * w)) ** 2 for i in range(0, len(x) - n + 1, n)]
+    spec_db = 10 * np.log10(np.mean(pws, axis=0) + EPS)
+    return _detect_hum(spec_db, freqs, [p[:lb] for p in pws])

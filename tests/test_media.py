@@ -130,3 +130,21 @@ def test_quality_silent_and_clean(tmp_path: Path):
     issues, segs, prof = quality.analyze(f, m)
     assert not prof.has_removable_noise
     assert not any(s.category == "noise" for s in segs)
+
+
+def test_process_chunked_multi_chunk_multi_output(tmp_path):
+    """Regression: with more than one chunk and several outputs the cross-fade used to raise KeyError."""
+    import soundfile as sf
+
+    from audiolayer.audio import io as aio
+
+    rng = np.random.default_rng(5)
+    x = (0.1 * rng.standard_normal((48000 * 9, 2))).astype(np.float32)
+    src = tmp_path / "x.wav"
+    sf.write(src, x, 48000, subtype="FLOAT")
+    names = ["a", "b", "c"]
+    out = {k: tmp_path / f"{k}.wav" for k in names}
+    aio.process_chunked(src, names, out, lambda v: {"a": v, "b": 2 * v, "c": -v}, chunk_s=2.0, overlap_s=0.5)
+    np.testing.assert_allclose(sf.read(out["a"])[0], x, atol=1e-6)
+    np.testing.assert_allclose(sf.read(out["b"])[0], 2 * x, atol=1e-6)
+    np.testing.assert_allclose(sf.read(out["c"])[0], -x, atol=1e-6)
