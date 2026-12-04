@@ -352,7 +352,7 @@ their measured quality.
 
 ## Author
 
-Made by [zallxz](https://github.com/zallxz), who needed it for his own AI videos. Issues and pull requests are welcome.
+Made by [zallxz](https://github.com/zallxz), built out of a real need for cleaner audio in AI videos. Issues and pull requests are welcome.
 
 ## License
 
