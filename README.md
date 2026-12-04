@@ -350,6 +350,10 @@ Contributions welcome — especially new `Separator`/`Classifier` adapters (cine
 BEATs/AST classifiers, DeepFilterNet speech enhancement). Keep adapters license-clean and document
 their measured quality.
 
+## Author
+
+Made by [zallxz](https://github.com/zallxz), who needed it for his own AI videos. Issues and pull requests are welcome.
+
 ## License
 
 Code: [Apache-2.0](LICENSE). Vendored PANNs inference code: MIT (Qiuqiang Kong). The AudioSet label list
