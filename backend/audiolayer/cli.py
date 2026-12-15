@@ -4,6 +4,7 @@
     audiolayer models download               fetch model weights (~550 MB, once)
     audiolayer web                           start the app and open it in the browser
     audiolayer clean clip.mp4 --preset remove_music --loudness youtube --video
+    audiolayer batch clips/ --preset remove_music --stems --out cleaned/
     audiolayer analyze clip.mp4              report what is in the audio
     audiolayer setup-claude --input-dir ~/Videos   connect to Claude Desktop (and Claude Code)
     audiolayer mcp                           run the MCP server on stdio (used by Claude)
@@ -182,25 +183,32 @@ def cmd_web(a: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------- analyze / clean
-def _analyze(a: argparse.Namespace) -> tuple[Any, Any]:
+def _analyze(a: argparse.Namespace, svc: Any = None) -> tuple[Any, Any]:
+    """Ingest + analyze one file. Pass ``svc`` to reuse a running service (batch); the caller then owns it."""
     from .core.schemas import AnalyzeOptions
     from .core.service import AudioLayerService
 
     src = Path(a.input).expanduser().resolve()
     if not src.is_file():
         raise SystemExit(f"File not found: {src}")
-    svc = AudioLayerService(get_settings())
+    own = svc is None
+    if svc is None:
+        svc = AudioLayerService(get_settings())
     if not a.json:
         _err(f"Models: {svc.components.classifier.name} · "
              f"{getattr(svc.components.separator, 'name', 'no separator')} · "
              f"{getattr(svc.components.asr, 'name', 'no ASR')}")
-    pr = svc.create_from_file(src, src.name, "local", move=False)
-    opts = AnalyzeOptions(separate=not a.no_separate, transcribe=not a.no_transcribe, language=a.language)
-    job = _wait(svc, svc.analyze(pr.id, opts, "local").id, "Analyzing", a.json)
-    if job.status != "succeeded":
-        svc.jobs.shutdown()
-        raise SystemExit(f"Analysis {job.status}: {job.error}")
-    return svc, svc.get(pr.id, "local")
+    try:
+        pr = svc.create_from_file(src, src.name, "local", move=False)
+        opts = AnalyzeOptions(separate=not a.no_separate, transcribe=not a.no_transcribe, language=a.language)
+        job = _wait(svc, svc.analyze(pr.id, opts, "local").id, "Analyzing", a.json)
+        if job.status != "succeeded":
+            raise SystemExit(f"Analysis {job.status}: {job.error}")
+        return svc, svc.get(pr.id, "local")
+    except BaseException:
+        if own:
+            svc.jobs.shutdown()
+        raise
 
 
 def _summary(pr: Any) -> dict[str, Any]:
@@ -248,13 +256,54 @@ def cmd_analyze(a: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_clean(a: argparse.Namespace) -> int:
-    from .core.schemas import ExportOptions
-
-    remove = [c.strip() for c in (a.remove or "").split(",") if c.strip()]
+def _parse_remove(raw: str | None) -> list[str]:
+    remove = [c.strip() for c in (raw or "").split(",") if c.strip()]
     bad = [c for c in remove if c not in CATS]
     if bad:
         raise SystemExit(f"Unknown categories {bad}; choose from {', '.join(CATS)}")
+    return remove
+
+
+def _clean_project(svc: Any, pr: Any, a: argparse.Namespace, remove: list[str], out: Path, label: str) -> dict[str, Any]:
+    """Apply the selection, export, and copy the files to ``out``. Returns the summary dict."""
+    from .core.schemas import ExportOptions
+
+    if a.mute_gibberish:
+        pr = svc.apply_preset(pr.id, "remove_gibberish", "local")
+    if a.preset:
+        pr = svc.apply_preset(pr.id, a.preset, "local")  # keeps gibberish mutes
+    if remove:
+        pr = svc.set_removed(pr.id, sorted(set(remove) | set(pr.mix.removed)), "local")
+    removed = list(pr.mix.removed)
+    items: list[Any] = ["mix", "metadata", "timeline"]
+    if a.stems:
+        items += list(CATS) + ["original"]
+    if a.video and pr.media.has_video:
+        items.append("video")
+    opts = ExportOptions(items=items, format=a.format, remove=removed, loudness_preset=a.loudness, zip=a.zip)
+    job = _wait(svc, svc.export(pr.id, opts, "local").id, label, a.json)
+    if job.status != "succeeded":
+        raise SystemExit(f"Export {job.status}: {job.error}")
+    out.mkdir(parents=True, exist_ok=True)
+    exp_dir = svc.store.path(pr.id, job.result["dir"])
+    files = []
+    for f in job.result["files"]:
+        shutil.copy2(exp_dir / f, out / f)
+        files.append(str(out / f))
+    if job.result.get("zip"):
+        z = svc.store.path(pr.id, job.result["zip"])
+        shutil.copy2(z, out / z.name)
+        files.append(str(out / z.name))
+    d = _summary(pr)
+    d.update({"removed": removed, "muted_segments": sum(s.muted for s in pr.segments), "output_dir": str(out),
+              "files": files, "export_limitations": job.result.get("limitations", []),
+              "skipped": job.result.get("skipped", []),
+              "mix_loudness_after": job.result.get("info", {}).get("mix_loudness_after")})
+    return d
+
+
+def cmd_clean(a: argparse.Namespace) -> int:
+    remove = _parse_remove(a.remove)
     if a.project:
         from .core.service import AudioLayerService
 
@@ -269,22 +318,6 @@ def cmd_clean(a: argparse.Namespace) -> int:
     else:
         svc, pr = _analyze(a)
     try:
-        if a.mute_gibberish:
-            pr = svc.apply_preset(pr.id, "remove_gibberish", "local")
-        if a.preset:
-            pr = svc.apply_preset(pr.id, a.preset, "local")  # keeps gibberish mutes
-        if remove:
-            pr = svc.set_removed(pr.id, sorted(set(remove) | set(pr.mix.removed)), "local")
-        removed = list(pr.mix.removed)
-        items: list[Any] = ["mix", "metadata"]
-        if a.stems:
-            items += list(CATS) + ["original"]
-        if a.video and pr.media.has_video:
-            items.append("video")
-        opts = ExportOptions(items=items, format=a.format, remove=removed, loudness_preset=a.loudness, zip=a.zip)
-        job = _wait(svc, svc.export(pr.id, opts, "local").id, "Exporting", a.json)
-        if job.status != "succeeded":
-            raise SystemExit(f"Export {job.status}: {job.error}")
         if a.out:
             out = Path(a.out).expanduser().resolve()
         elif a.input:
@@ -292,36 +325,99 @@ def cmd_clean(a: argparse.Namespace) -> int:
             out = src.parent / f"{src.stem}_audiolayer"
         else:
             out = Path.cwd() / f"{pr.name}_audiolayer"
-        out.mkdir(parents=True, exist_ok=True)
-        exp_dir = svc.store.path(pr.id, job.result["dir"])
-        files = []
-        for f in job.result["files"]:
-            shutil.copy2(exp_dir / f, out / f)
-            files.append(str(out / f))
-        if job.result.get("zip"):
-            z = svc.store.path(pr.id, job.result["zip"])
-            shutil.copy2(z, out / z.name)
-            files.append(str(out / z.name))
-        d = _summary(pr)
-        d.update({"removed": removed, "muted_segments": sum(s.muted for s in pr.segments), "output_dir": str(out),
-                  "files": files, "export_limitations": job.result.get("limitations", []),
-                  "skipped": job.result.get("skipped", []),
-                  "mix_loudness_after": job.result.get("info", {}).get("mix_loudness_after")})
+        d = _clean_project(svc, pr, a, remove, out, "Exporting")
         if a.json:
             print(json.dumps(d, indent=2))
         else:
             _print_summary(d)
-            print(f"\nRemoved: {', '.join(removed) or 'nothing'} · muted segments: {d['muted_segments']}")
+            print(f"\nRemoved: {', '.join(d['removed']) or 'nothing'} · muted segments: {d['muted_segments']}")
             for x in d["export_limitations"]:
                 print(f"  ! {x}")
             for s in d["skipped"]:
                 print(f"  ! skipped {s['item']}: {s['reason']}")
             print(f"\nOutput → {out}")
-            for f in files:
+            for f in d["files"]:
                 print(f"  {Path(f).name}")
     finally:
         svc.jobs.shutdown()
     return 0
+
+
+# ---------------------------------------------------------------------------- batch
+def _collect_inputs(inputs: list[str]) -> list[Path]:
+    from .core.paths import SUPPORTED_EXTENSIONS
+
+    out: list[Path] = []
+    seen: set[Path] = set()
+    for raw in inputs:
+        p = Path(raw).expanduser().resolve()
+        if p.is_dir():
+            cands = sorted(f for f in p.rglob("*") if f.is_file())
+        elif p.is_file():
+            cands = [p]
+        else:
+            raise SystemExit(f"Not found: {p}")
+        for f in cands:
+            if f.suffix.lower() in SUPPORTED_EXTENSIONS and f not in seen:
+                seen.add(f)
+                out.append(f)
+    return out
+
+
+def cmd_batch(a: argparse.Namespace) -> int:
+    """Clean many files in one run: one service (models load once), one file at a time.
+
+    A failing file does not stop the run; the exit code is 1 when anything failed.
+    """
+    from .core.service import AudioLayerService
+
+    remove = _parse_remove(a.remove)
+    files = _collect_inputs(a.inputs)
+    if not files:
+        raise SystemExit("No supported media files found")
+    root = Path(a.out).expanduser().resolve() if a.out else Path.cwd() / "audiolayer_batch"
+    root.mkdir(parents=True, exist_ok=True)
+    svc = AudioLayerService(get_settings())
+    results: list[dict[str, Any]] = []
+    t0 = time.time()
+    try:
+        for i, src in enumerate(files, 1):
+            out = root / f"{src.stem}_audiolayer"
+            tag = f"[{i}/{len(files)}] {src.name}"
+            if a.skip_existing and (out / ".audiolayer_done").exists():
+                results.append({"file": str(src), "status": "skipped", "output_dir": str(out)})
+                if not a.json:
+                    print(f"{tag} — skipped (already done)")
+                continue
+            one = argparse.Namespace(**{**vars(a), "input": str(src)})
+            try:
+                _, pr = _analyze(one, svc)
+                d = _clean_project(svc, pr, one, remove, out, f"[{i}/{len(files)}] Exporting")
+                (out / ".audiolayer_done").write_text(json.dumps({"project_id": pr.id, "at": time.time()}), encoding="utf-8")
+                results.append({"file": str(src), "status": "ok", "output_dir": str(out), "removed": d["removed"],
+                                "files": d["files"], "limitations": d["export_limitations"]})
+                if not a.json:
+                    print(f"{tag} — ok → {out}")
+            except SystemExit as e:
+                results.append({"file": str(src), "status": "failed", "error": str(e)})
+                _err(f"{tag} — FAILED: {e}")
+            except Exception as e:  # noqa: BLE001 - one bad file must not stop the batch
+                msg = getattr(e, "message", None) or f"{type(e).__name__}: {e}"
+                results.append({"file": str(src), "status": "failed", "error": msg})
+                _err(f"{tag} — FAILED: {msg}")
+    finally:
+        svc.jobs.shutdown()
+    n = {k: sum(1 for r in results if r["status"] == k) for k in ("ok", "failed", "skipped")}
+    report = {"created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "preset": a.preset, "remove": remove,
+              "loudness": a.loudness, "format": a.format, "out": str(root), "inputs": [str(f) for f in files],
+              "results": results, **n, "seconds": round(time.time() - t0, 1)}
+    (root / "batch_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if a.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"\nDone: {n['ok']} ok · {n['failed']} failed · {n['skipped']} skipped · {report['seconds']}s")
+        print(f"Report: {root / 'batch_report.json'}")
+    return 0 if not n["failed"] else 1
 
 
 # ---------------------------------------------------------------------------- Claude setup
@@ -446,6 +542,24 @@ def build_parser() -> argparse.ArgumentParser:
     cl.add_argument("--zip", action="store_true", help="also write a ZIP package")
     cl.add_argument("--out", help="output folder (default: <input>_audiolayer next to the input)")
     cl.set_defaults(fn=cmd_clean)
+
+    bt = sub.add_parser("batch", help="clean many files in one run (folders are scanned for media)")
+    bt.add_argument("inputs", nargs="+", help="media files and/or folders")
+    bt.add_argument("--no-separate", action="store_true", help="detection only (faster)")
+    bt.add_argument("--no-transcribe", action="store_true", help="skip speech recognition")
+    bt.add_argument("--language", help="speech language hint, e.g. en, id")
+    bt.add_argument("--json", action="store_true", help="machine-readable output")
+    bt.add_argument("--remove", help=f"comma list of categories to remove: {', '.join(CATS)}")
+    bt.add_argument("--preset", help=f"cleanup preset: {PRESET_HELP}")
+    bt.add_argument("--mute-gibberish", action="store_true", help="mute dialogue flagged as unintelligible")
+    bt.add_argument("--loudness", default="none", choices=["none", "youtube", "tiktok", "podcast", "broadcast"])
+    bt.add_argument("--format", default="wav", choices=["wav", "flac", "mp3"])
+    bt.add_argument("--video", action="store_true", help="also write the video with the cleaned audio")
+    bt.add_argument("--stems", action="store_true", help="also export all five stems + original audio")
+    bt.add_argument("--zip", action="store_true", help="also write a ZIP package per file")
+    bt.add_argument("--out", help="output folder (default: ./audiolayer_batch)")
+    bt.add_argument("--skip-existing", action="store_true", help="skip files whose output folder is already done")
+    bt.set_defaults(fn=cmd_batch)
 
     sc = sub.add_parser("setup-claude", help="connect AudioLayer to Claude Desktop / Claude Code")
     sc.add_argument("--input-dir", action="append", help="folder Claude may read media from (repeatable)")
