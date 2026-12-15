@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 — 2026-12-15
 
 ### Added
 - **Manual segment editing** in the web app, REST API and MCP (`add_audio_segment`, `split_audio_segment`,
