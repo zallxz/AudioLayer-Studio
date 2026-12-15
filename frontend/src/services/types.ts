@@ -21,6 +21,7 @@ export interface Segment {
   muted: boolean;
   solo: boolean;
   edited: boolean;
+  manual: boolean;
   original_category: Category | null;
 }
 
