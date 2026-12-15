@@ -52,7 +52,14 @@ def test_timeline_export_writes_markers_and_cut_lists(service, analyzed):
     markers = clip.findall("marker")
     assert len(markers) == len(analyzed.segments)
     assert all(m.get("start", "").endswith("s") and m.get("value") for m in markers)
-    assert root.find(".//asset").get("src") == "scene_mix.wav"
+    asset = root.find(".//asset")
+    assert asset.get("src") is None  # FCPXML 1.9 has no src on <asset>; the file lives in <media-rep>
+    rep = asset.find("media-rep")
+    assert rep is not None and rep.get("kind") == "original-media" and rep.get("src") == "scene_mix.wav"
+    fmt = root.find(".//format")
+    assert fmt.get("audioRate") is None and fmt.get("audioChannels") is None  # not allowed on <format>
+    seq = root.find(".//sequence")
+    assert seq.get("audioLayout") == "stereo" and seq.get("audioRate") == "48k"  # DTD: 32k | 44.1k | 48k | ...
 
     # OTIO: a timeline with one audio clip carrying the same markers
     otio = json.loads((d / "scene_markers.otio").read_text(encoding="utf-8"))
@@ -82,3 +89,18 @@ def test_timeline_export_needs_no_separation(service, analyzed):
     assert j.status == "succeeded", j.error
     assert any(f.endswith(".otio") for f in j.result["files"])
     assert not any(f.endswith((".wav", ".flac", ".mp3")) for f in j.result["files"])
+
+
+def test_fcpxml_matches_apple_dtd_when_available(analyzed):
+    """Optional: point AUDIOLAYER_FCPXML_DTD at Apple's FCPXML 1.9 DTD to check the real grammar."""
+    import os
+
+    dtd_path = os.environ.get("AUDIOLAYER_FCPXML_DTD")
+    if not dtd_path:
+        pytest.skip("AUDIOLAYER_FCPXML_DTD is not set")
+    lxml_etree = pytest.importorskip("lxml.etree")
+
+    with open(dtd_path, "rb") as fh:
+        dtd = lxml_etree.DTD(fh)
+    root = lxml_etree.fromstring(reports.fcpxml(analyzed, "scene_mix.wav").encode("utf-8"))
+    assert dtd.validate(root), [f"line {err.line}: {err.message}" for err in dtd.error_log]
