@@ -96,6 +96,12 @@ def build_server(service: AudioLayerService, *, remote: bool = False) -> MCPServ
             out["next"] = "Call get_processing_status again in a few seconds."
         return out
 
+    def seg_result(res: dict[str, Any]) -> dict[str, Any]:
+        out = dict(res)
+        job = out.pop("render_job", None)
+        out["render_job"] = job_view(Job.model_validate(job)) if job else None
+        return out
+
     ro = ToolAnnotations(read_only_hint=True, open_world_hint=False)
     rw = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
 
@@ -188,6 +194,47 @@ def build_server(service: AudioLayerService, *, remote: bool = False) -> MCPServ
         undoable and never touch the original media; stems are re-rendered in the background."""
         return service.update_segment(project_id, segment_id, owner(), category=category, muted=muted,
                                       start=start, end=end)
+
+    @mcp.tool(annotations=rw)
+    @_wrap
+    def add_audio_segment(
+        project_id: str,
+        category: Category,
+        start: Annotated[float, Field(ge=0, description="Start in seconds")],
+        end: Annotated[float, Field(ge=0, description="End in seconds")],
+        description: str = "",
+    ) -> dict[str, Any]:
+        """Add a segment by hand where detection missed something (e.g. music the detector labelled
+        BGM instead of foreground Music). Inside the range the category's stream is routed to this
+        category and overrides detected segments. Undoable; stems re-render in the background."""
+        return seg_result(service.create_segment(project_id, owner(), category=category, start=start, end=end,
+                                                 description=description))
+
+    @mcp.tool(annotations=rw)
+    @_wrap
+    def split_audio_segment(
+        project_id: str, segment_id: str,
+        at: Annotated[float, Field(ge=0, description="Split point in seconds, inside the segment")],
+    ) -> dict[str, Any]:
+        """Cut one segment into two at a time inside it, so each part can be relabelled, muted or
+        removed on its own."""
+        return seg_result(service.split_segment(project_id, segment_id, owner(), at))
+
+    @mcp.tool(annotations=rw)
+    @_wrap
+    def merge_audio_segments(
+        project_id: str,
+        segment_ids: Annotated[list[str], Field(min_length=2, description="Two or more segments of the same category")],
+    ) -> dict[str, Any]:
+        """Merge segments of the same category and stream into one spanning from the earliest start to
+        the latest end."""
+        return seg_result(service.merge_segments(project_id, owner(), segment_ids))
+
+    @mcp.tool(annotations=rw)
+    @_wrap
+    def delete_audio_segment(project_id: str, segment_id: str) -> dict[str, Any]:
+        """Delete a segment. The audio it covered returns to the default category of its stream."""
+        return seg_result(service.delete_segment(project_id, segment_id, owner()))
 
     @mcp.tool(annotations=rw)
     @_wrap

@@ -39,10 +39,17 @@ def category_weights(t: np.ndarray, stream: str, segments: Iterable[Segment],
     """Fraction of ``stream`` routed to each category at times ``t`` (sums to 1)."""
     acc: dict[str, np.ndarray] = {c: np.zeros(len(t), dtype=np.float32) for c in CATEGORIES}
     covered = np.zeros(len(t), dtype=np.float32)
-    for s in segments:
-        if s.stream != stream or s.end < t[0] - 1 or s.start > t[-1] + 1:
-            continue
+    segs = [s for s in segments if s.stream == stream and not (s.end < t[0] - 1 or s.start > t[-1] + 1)]
+    # Hand-drawn segments take the stream where they overlap detected ones: the user has decided.
+    mc = np.zeros(len(t), dtype=np.float32)
+    if any(s.manual for s in segs):
+        for s in segs:
+            if s.manual:
+                mc = np.maximum(mc, inside(t, s.start, s.end, duration=duration))
+    for s in segs:
         g = inside(t, s.start, s.end, duration=duration)
+        if not s.manual:
+            g = g * (1.0 - mc)
         acc[s.category] += g
         covered += g
     over = np.maximum(covered, 1.0)

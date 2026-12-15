@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Manual segment editing** in the web app, REST API and MCP (`add_audio_segment`, `split_audio_segment`,
+  `merge_audio_segments`, `delete_audio_segment`): Shift+drag on a timeline lane adds a segment, plus split
+  at the playhead, merge with the next segment and delete. Hand-drawn segments take the stream where they
+  overlap detected ones; every edit is undoable and re-renders the stems. `POST /api/projects/{id}/reset`
+  now also drops hand-drawn segments.
+- **Editor timelines in exports** (new `timeline` export item, on by default in `audiolayer clean`):
+  `*_markers.fcpxml`, `*_markers.otio` (the cleaned mix as one clip with a marker per segment) and
+  `*_cuts_<category>.edl` cut lists.
+- **Batch processing**: `audiolayer batch clips/ --preset remove_music --out cleaned/` runs a folder with
+  one model load, skips finished files with `--skip-existing`, keeps going after a bad file and writes
+  `batch_report.json`. `POST /api/batch` does the same for projects already in the workspace, and the web
+  app has a Batch dialog plus multi-file upload.
+- **Release workflow** (`.github/workflows/release.yml`): a `v*` tag builds the sdist and wheel, publishes
+  `audiolayer-studio` to PyPI with trusted publishing and attaches the files to the GitHub release.
+
 ## v0.2.0 — 2026-11-30
 
 Measured on [AudioLayer Bench](bench/README.md) `alb-v2` (24 scenes with ground-truth stems); full tables in

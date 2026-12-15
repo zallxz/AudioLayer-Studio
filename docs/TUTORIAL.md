@@ -377,6 +377,7 @@ sama) — jadi bisa minta Claude menganalisis, lalu kamu cek dan dengarkan di ti
 | `get_analysis`, `get_quality_report` | Ringkasan hasil & masalah audio |
 | `list_audio_segments` | Daftar segmen (waktu, kategori, keyakinan, transkrip) |
 | `update_segment_category` | Ganti label / waktu / bisukan segmen |
+| `add_audio_segment`, `split_audio_segment`, `merge_audio_segments`, `delete_audio_segment` | Tambah, potong, gabung, atau hapus segmen secara manual |
 | `remove_audio_category` | Pilih kategori yang dibuang atau pakai preset |
 | `separate_audio_category` | Ambil satu kategori saja sebagai file |
 | `export_audio_stems`, `export_cleaned_audio` | Export stem / audio bersih (+ video) |

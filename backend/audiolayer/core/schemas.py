@@ -70,6 +70,7 @@ class Segment(BaseModel):
     muted: bool = False
     solo: bool = False
     edited: bool = False
+    manual: bool = False  # drawn by the user; wins over detected segments where they overlap
     original_category: Category | None = None
 
     @computed_field  # type: ignore[prop-decorator]
@@ -191,10 +192,12 @@ class AnalyzeOptions(BaseModel):
 
 
 ExportItem = Literal[
-    "mix", "dialogue", "bgm", "sfx", "music", "noise", "original", "video", "metadata"
+    "mix", "dialogue", "bgm", "sfx", "music", "noise", "original", "video", "metadata", "timeline"
 ]
 
-DEFAULT_EXPORT_ITEMS: tuple[ExportItem, ...] = ("mix", "dialogue", "bgm", "sfx", "music", "noise", "original", "metadata")
+DEFAULT_EXPORT_ITEMS: tuple[ExportItem, ...] = (
+    "mix", "dialogue", "bgm", "sfx", "music", "noise", "original", "metadata", "timeline"
+)
 
 
 class ExportOptions(BaseModel):
