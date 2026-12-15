@@ -99,7 +99,7 @@ Setup (once per conversation; ~1–2 min; downloads ≈300 MB of PyPI wheels and
 from GitHub — no PyTorch, no Hugging Face):
 
 ```bash
-audiolayer --version 2>/dev/null || pip install -q "audiolayer-studio[cloud] @ https://github.com/zallxz/AudioLayer-Studio/archive/refs/heads/main.zip"
+audiolayer --version 2>/dev/null || pip install -q "audiolayer-studio[cloud]"
 # if pip refuses ("externally managed"): add --break-system-packages
 audiolayer models download      # ONNX models + Whisper from the GitHub mirror, SHA-256 verified
 audiolayer doctor               # expect "AI engine: ONNX Runtime (torch-free cloud engine)"
@@ -142,7 +142,7 @@ results programmatically; run long jobs with a generous timeout (minutes for lon
 **Not installed?** Ask before installing on the user's own computer. Easiest:
 `git clone https://github.com/zallxz/AudioLayer-Studio && cd AudioLayer-Studio && ./install.sh`
 (Windows: `powershell -ExecutionPolicy Bypass -File install.ps1`; ≈2.5 GB with PyTorch). For a lighter
-CPU-only install use the cloud engine: `pip install "audiolayer-studio[cloud] @ https://github.com/zallxz/AudioLayer-Studio/archive/refs/heads/main.zip"`.
+CPU-only install use the cloud engine: `pip install "audiolayer-studio[cloud]"`.
 If `audiolayer doctor` reports the heuristic engine (no ML engine), results are low-accuracy — say so
 plainly instead of presenting them as reliable.
 

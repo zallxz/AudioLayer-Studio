@@ -23,7 +23,7 @@ a cleaned mix, the video with replaced audio, and metadata for your editor.
 >
 > ⚖️ **Licences:** the default models allow commercial use (MRX MIT, Whisper MIT, PANNs CC BY 4.0 with credit). The optional htdemucs modes do not have a clear licence — see [MODELS.md](docs/MODELS.md#licenses-and-commercial-use).
 
-> Status: working end-to-end MVP (v0.1). What works, what needs model downloads and what is still
+> Status: working end-to-end MVP (v0.3.0). What works, what needs model downloads and what is still
 > limited is listed explicitly in [Limitations](#limitations) and [docs/MODELS.md](docs/MODELS.md).
 
 ## Contents
@@ -98,9 +98,9 @@ Requirements: **Python 3.11+**, **FFmpeg** (with `ffprobe`), **Node.js 20+** (on
 
 ### Install from PyPI
 
-Publishing is wired up in [`.github/workflows/release.yml`](.github/workflows/release.yml): the first `v*`
-tag you push builds the sdist and wheel, publishes `audiolayer-studio` to PyPI (trusted publishing) and
-attaches the files to the GitHub release. Until that first release, install from git (below).
+Publishing is wired up in [`.github/workflows/release.yml`](.github/workflows/release.yml): every `v*` tag
+builds the sdist and wheel, publishes `audiolayer-studio` to PyPI (trusted publishing) and attaches the
+files to the GitHub release. The current release is `0.3.0`.
 
 ```bash
 pipx install "audiolayer-studio[cloud]"    # isolated CLI + web app, torch-free ONNX engine
@@ -272,7 +272,7 @@ AudioLayer has two engines:
 | Engine | Install | Used for |
 |---|---|---|
 | `torch` | `pip install -e ".[ml]"` (PyTorch, ≈2.5 GB) | your own computer / server, GPU acceleration |
-| `onnx` ("cloud") | `pip install "audiolayer-studio[cloud] @ https://github.com/zallxz/AudioLayer-Studio/archive/refs/heads/main.zip"` (≈300 MB, PyPI only) | Claude's code-execution sandbox, small machines, CPU-only servers |
+| `onnx` ("cloud") | `pip install "audiolayer-studio[cloud]"` (≈300 MB, PyPI only) | Claude's code-execution sandbox, small machines, CPU-only servers |
 
 The cloud engine runs the same models (PANNs, MRX, Whisper) through ONNX Runtime and
 CTranslate2; model weights (≈370 MB) download from this repository's
