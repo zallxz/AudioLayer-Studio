@@ -42,6 +42,8 @@ export const mediaUrl = (projectId: string) => {
   return `/api/projects/${projectId}/media${tok ? `?token=${encodeURIComponent(tok)}` : ""}`;
 };
 
+export interface SegmentEdit { segment: Segment | null; segments: Segment[]; render_job: Job | null; note: string | null }
+
 export const api = {
   system: () => req<SystemInfo>("/api/system"),
   projects: () => req<ProjectSummary[]>("/api/projects"),
@@ -73,6 +75,16 @@ export const api = {
     req<{ segment: Segment; render_job: Job | null; note: string | null }>(`/api/projects/${id}/segments/${segId}`, {
       method: "PATCH", body: JSON.stringify(patch),
     }),
+  createSegment: (id: string, body: { category: Category; start: number; end: number; description?: string }) =>
+    req<SegmentEdit>(`/api/projects/${id}/segments`, { method: "POST", body: JSON.stringify(body) }),
+  splitSegment: (id: string, segId: string, at: number) =>
+    req<SegmentEdit>(`/api/projects/${id}/segments/${segId}/split`, { method: "POST", body: JSON.stringify({ at }) }),
+  mergeSegments: (id: string, ids: string[]) =>
+    req<SegmentEdit>(`/api/projects/${id}/segments/merge`, { method: "POST", body: JSON.stringify({ segment_ids: ids }) }),
+  deleteSegment: (id: string, segId: string) =>
+    req<SegmentEdit & { deleted: string }>(`/api/projects/${id}/segments/${segId}`, { method: "DELETE" }),
+  batch: (body: { project_ids: string[]; preset?: string; remove?: Category[]; export: Record<string, unknown> }) =>
+    req<Job>("/api/batch", { method: "POST", body: JSON.stringify(body) }),
   setMix: (id: string, body: { removed?: Category[]; preset?: string }) =>
     req<{ removed: Category[]; segments: Segment[]; limitations: string[] }>(`/api/projects/${id}/mix`, {
       method: "POST", body: JSON.stringify(body),

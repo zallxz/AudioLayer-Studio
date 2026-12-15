@@ -84,6 +84,10 @@ audiolayer-api --host 127.0.0.1 --port 8000 --remote-mcp   # behind Caddy/nginx 
 | `get_analysis` | Media info, loudness, problems, models, coverage, limitations | — |
 | `list_audio_segments` | Paged segments with category, times, confidence, flags, transcript | — |
 | `update_segment_category` | Relabel / re-time / mute a segment (undoable) | re-render in background |
+| `add_audio_segment` | Add a segment by hand; it overrides detected ones where they overlap | re-render in background |
+| `split_audio_segment` | Cut a segment in two at a time inside it | re-render in background |
+| `merge_audio_segments` | Merge segments of one category and stream into one | re-render in background |
+| `delete_audio_segment` | Delete a segment; its audio returns to the stream's default category | re-render in background |
 | `remove_audio_category` | Choose categories to remove, or a preset; returns limitations + preview job | optional `job_id` |
 | `separate_audio_category` | Export one category as a full-length stem | `job_id` |
 | `export_audio_stems` | Export stems + original + metadata + ZIP | `job_id` |
