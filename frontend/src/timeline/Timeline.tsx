@@ -13,6 +13,7 @@ interface Props {
   hiddenLanes: Set<Category>;
   onSelect: (id: string | null) => void;
   onSeek: (t: number) => void;
+  onCreate?: (category: Category, start: number, end: number) => void;
 }
 
 const RULER_H = 22;
@@ -26,6 +27,7 @@ export function Timeline(p: Props) {
   const [width, setWidth] = useState(800);
   const [zoom, setZoom] = useState(1); // 1 = fit to width
   const [scroll, setScroll] = useState(0); // seconds at left edge
+  const [drag, setDrag] = useState<{ cat: Category; t0: number; t1: number } | null>(null);
   const lanes = useMemo(() => CATEGORIES.filter((c) => !p.hiddenLanes.has(c)), [p.hiddenLanes]);
   const height = RULER_H + WAVE_H + lanes.length * LANE_H + 8;
   const dur = Math.max(p.duration, 0.001);
@@ -140,12 +142,24 @@ export function Timeline(p: Props) {
     });
     boxes.current = hit;
 
+    // segment being drawn with Shift+drag
+    if (drag) {
+      const li = lanes.indexOf(drag.cat);
+      if (li >= 0) {
+        const y = RULER_H + WAVE_H + li * LANE_H + 4;
+        const x0 = x(Math.min(drag.t0, drag.t1)), x1 = x(Math.max(drag.t0, drag.t1));
+        g.globalAlpha = 0.5; g.fillStyle = CATEGORY_META[drag.cat].color;
+        g.fillRect(x0, y + 4, Math.max(2, x1 - x0), LANE_H - 8);
+        g.globalAlpha = 1; g.strokeStyle = "#ffffff"; g.strokeRect(x0 + 1, y + 5, Math.max(2, x1 - x0) - 2, LANE_H - 10);
+      }
+    }
+
     // playhead
     const ph = x(p.getPosition());
     if (ph >= LABEL_W && ph <= width) {
       g.strokeStyle = "#ffe066"; g.beginPath(); g.moveTo(ph + 0.5, 0); g.lineTo(ph + 0.5, height); g.stroke();
     }
-  }, [width, height, p, lanes, scroll, visible, pxPerSec, x]);
+  }, [width, height, p, lanes, scroll, visible, pxPerSec, x, drag]);
 
   useEffect(() => {
     let raf = 0;
@@ -154,10 +168,35 @@ export function Timeline(p: Props) {
     return () => cancelAnimationFrame(raf);
   }, [draw]);
 
+  const timeAt = (cx: number) => Math.max(0, Math.min(dur, scroll + (cx - LABEL_W) / pxPerSec));
+  const local = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { cx: e.clientX - r.left, cy: e.clientY - r.top };
+  };
+  const onMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!e.shiftKey || !p.onCreate) return;
+    const { cx, cy } = local(e);
+    const li = Math.floor((cy - RULER_H - WAVE_H) / LANE_H);
+    if (cx < LABEL_W || li < 0 || li >= lanes.length) return;
+    const t = timeAt(cx);
+    setDrag({ cat: lanes[li], t0: t, t1: t });
+  };
+  const onMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!drag) return;
+    const { cx } = local(e);
+    setDrag((d) => (d ? { ...d, t1: timeAt(cx) } : null));
+  };
+  const onMouseUp = () => {
+    if (!drag) return;
+    const a = Math.min(drag.t0, drag.t1), b = Math.max(drag.t0, drag.t1), cat = drag.cat;
+    setDrag(null);
+    if (b - a >= 0.05) p.onCreate?.(cat, Math.round(a * 1000) / 1000, Math.round(b * 1000) / 1000);
+  };
+
   const onClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const cx = e.clientX - r.left, cy = e.clientY - r.top;
-    if (cx < LABEL_W) return;
+    if (cx < LABEL_W || e.shiftKey) return;
     const hitBox = [...boxes.current].reverse().find((b) => cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1);
     if (hitBox && cy > RULER_H + WAVE_H) { p.onSelect(hitBox.id); return; }
     p.onSeek(Math.max(0, Math.min(dur, scroll + (cx - LABEL_W) / pxPerSec)));
@@ -183,7 +222,7 @@ export function Timeline(p: Props) {
   return (
     <div className="timeline" ref={wrapRef}>
       <div className="timeline-tools">
-        <span className="muted small">Click a segment to inspect · click empty space to seek · Ctrl/⌘+wheel to zoom</span>
+        <span className="muted small">Click a segment to inspect · click empty space to seek · Shift+drag a lane to add a segment · Ctrl/⌘+wheel to zoom</span>
         <div className="row gap">
           <button className="btn ghost sm" onClick={() => setZoom((z) => Math.max(1, z / 1.5))} aria-label="Zoom out">−</button>
           <span className="small mono">{zoom.toFixed(1)}×</span>
@@ -191,7 +230,8 @@ export function Timeline(p: Props) {
           <button className="btn ghost sm" onClick={() => { setZoom(1); setScroll(0); }}>Fit</button>
         </div>
       </div>
-      <canvas ref={canvasRef} style={{ width: "100%", height }} onClick={onClick} onWheel={onWheel} />
+      <canvas ref={canvasRef} style={{ width: "100%", height }} onClick={onClick} onWheel={onWheel}
+        onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={onMouseUp} onMouseLeave={() => setDrag(null)} />
       {zoom > 1 && (
         <input className="scrollbar" type="range" min={0} max={Math.max(0, dur - visible)} step={0.01} value={scroll}
           onChange={(e) => setScroll(Number(e.target.value))} aria-label="Scroll timeline" />

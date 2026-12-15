@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORY_META, fmtTime } from "./categories";
 import { api, ApiError, fileUrl, getToken, mediaUrl, pollJob, setToken } from "./services/api";
+import type { SegmentEdit } from "./services/api";
 import { AudioEngine } from "./services/audioEngine";
 import type { Category, Job, Peaks, Project, ProjectSummary, Segment, SystemInfo } from "./services/types";
 import { CATEGORIES } from "./services/types";
 import { Timeline } from "./timeline/Timeline";
+import { BatchDialog } from "./workspace/BatchDialog";
 import { ExportDialog } from "./workspace/ExportDialog";
 import { LeftPanel, ProgressBar, RightPanel } from "./workspace/Panels";
 
@@ -26,6 +28,7 @@ export default function App() {
   const [loading, setLoading] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showExport, setShowExport] = useState(false);
+  const [showBatch, setShowBatch] = useState(false);
   const [needToken, setNeedToken] = useState(false);
   const [, force] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -106,6 +109,10 @@ export default function App() {
     } catch (e) { report(e); } finally { setTimeout(() => setJob((cur) => (cur && cur.id === j.id ? null : cur)), 1500); }
   }, [openProject, refreshProjects]);
 
+  const onFiles = async (files: FileList | null) => {
+    for (const f of Array.from(files ?? [])) await onFile(f);
+  };
+
   const onFile = async (f: File | undefined) => {
     if (!f) return;
     setError(null);
@@ -144,6 +151,21 @@ export default function App() {
       else void openProject(project.id, true);
     } catch (e) { report(e); }
   };
+
+  const applySegmentEdit = (res: SegmentEdit) => {
+    setProject((p) => p && { ...p, can_undo: true, segments: res.segments });
+    if (res.render_job) void track(res.render_job);
+    else if (project) void openProject(project.id, true);
+  };
+  const segmentOp = async (run: () => Promise<SegmentEdit>) => {
+    if (!project) return;
+    try { applySegmentEdit(await run()); } catch (e) { report(e); }
+  };
+  const createSegment = (category: Category, start: number, end: number) =>
+    segmentOp(() => api.createSegment(project!.id, { category, start, end }));
+  const splitSegment = (id: string, at: number) => segmentOp(() => api.splitSegment(project!.id, id, at));
+  const deleteSegment = (id: string) => segmentOp(() => api.deleteSegment(project!.id, id));
+  const mergeSegments = (ids: string[]) => segmentOp(() => api.mergeSegments(project!.id, ids));
 
   const setRemoved = async (removed: Category[]) => {
     if (!project) return;
@@ -188,7 +210,7 @@ export default function App() {
   const duration = engine.duration || project?.media.audio_duration || 0;
 
   return (
-    <div className="app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void onFile(e.dataTransfer.files[0]); }}>
+    <div className="app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void onFiles(e.dataTransfer.files); }}>
       <header className="topbar">
         <div className="brand"><span className="logo">◢◤</span> AudioLayer <span className="muted">Studio</span></div>
         <select className="project-select" value={project?.id ?? ""} onChange={(e) => e.target.value && openProject(e.target.value)} aria-label="Project">
@@ -196,7 +218,7 @@ export default function App() {
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.status}</option>)}
         </select>
         <button className="btn primary" onClick={() => fileInput.current?.click()}>Upload media</button>
-        <input ref={fileInput} type="file" accept={ACCEPT} hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+        <input ref={fileInput} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
         <div className="status">
           {upload != null && <ProgressBar value={upload} label={`Uploading ${Math.round(upload * 100)}%`} />}
           {job && upload == null && (
@@ -209,6 +231,7 @@ export default function App() {
         </div>
         <button className="btn ghost" disabled={!project?.can_undo} onClick={() => undoRedo(false)} title="Undo">↶</button>
         <button className="btn ghost" disabled={!project?.can_redo} onClick={() => undoRedo(true)} title="Redo">↷</button>
+        <button className="btn ghost" onClick={() => setShowBatch(true)} title="Apply one preset and export to several projects">Batch</button>
         <button className="btn accent" disabled={!project || project.status !== "analyzed"} onClick={() => setShowExport(true)}>Export</button>
       </header>
 
@@ -242,11 +265,12 @@ export default function App() {
             {project.status === "analyzed" || peaks ? (
               <Timeline peaks={peaks} segments={project.segments} duration={duration} getPosition={() => engine.position}
                 selectedId={selectedId} removed={project.mix.removed} hiddenLanes={hiddenLanes}
-                onSelect={setSelectedId} onSeek={seek} />
+                onSelect={setSelectedId} onSeek={seek} onCreate={createSegment} />
             ) : <div className="placeholder">Analyze the audio to see the timeline.</div>}
             {project.status === "analyzing" && <p className="muted center-text">Analysis is running — separation is the slow part (roughly real-time on a laptop CPU, much faster on a GPU).</p>}
           </main>
-          <RightPanel segment={selected} project={project} onPatch={patchSegment} onToggleRemove={toggleRemove} onSeek={seek} activeJob={job} />
+          <RightPanel segment={selected} project={project} onPatch={patchSegment} onToggleRemove={toggleRemove} onSeek={seek} activeJob={job}
+            playhead={pos} onSplit={splitSegment} onDelete={deleteSegment} onMerge={mergeSegments} />
         </div>
       )}
 
@@ -272,6 +296,7 @@ export default function App() {
         </footer>
       )}
       {showExport && project && <ExportDialog project={project} onClose={() => setShowExport(false)} />}
+      {showBatch && <BatchDialog projects={projects} system={system} onClose={() => setShowBatch(false)} onDone={refreshProjects} />}
     </div>
   );
 }

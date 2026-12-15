@@ -130,10 +130,20 @@ interface RightProps {
   onToggleRemove: (c: Category) => void;
   onSeek: (t: number) => void;
   activeJob: Job | null;
+  playhead: number;
+  onSplit: (id: string, at: number) => void;
+  onDelete: (id: string) => void;
+  onMerge: (ids: string[]) => void;
 }
 
-export function RightPanel({ segment: s, project, onPatch, onToggleRemove, onSeek, activeJob }: RightProps) {
+export function RightPanel({ segment: s, project, onPatch, onToggleRemove, onSeek, activeJob, playhead, onSplit, onDelete, onMerge }: RightProps) {
   const separated = !!project.analysis?.separated;
+  const next = s
+    ? [...project.segments]
+        .filter((x) => x.category === s.category && x.stream === s.stream && x.id !== s.id && x.start >= s.end - 1e-6)
+        .sort((a, b) => a.start - b.start)[0] ?? null
+    : null;
+  const canSplit = !!s && playhead - s.start >= 0.05 && s.end - playhead >= 0.05;
   return (
     <aside className="panel right">
       <section>
@@ -145,6 +155,7 @@ export function RightPanel({ segment: s, project, onPatch, onToggleRemove, onSee
               <span className="dot" style={{ background: CATEGORY_META[s.category].color }} />
               <strong>{CATEGORY_META[s.category].label}</strong>
               {s.edited && <span className="badge">edited</span>}
+              {s.manual && <span className="badge">manual</span>}
               {s.uncertain && <span className="badge warn">uncertain</span>}
             </div>
             <p className="desc">{s.description}</p>
@@ -177,6 +188,14 @@ export function RightPanel({ segment: s, project, onPatch, onToggleRemove, onSee
               <button className="btn ghost" disabled={!separated} onClick={() => onToggleRemove(s.category)}>
                 {project.mix.removed.includes(s.category) ? `Keep all ${CATEGORY_META[s.category].label}` : `Remove all ${CATEGORY_META[s.category].label}`}
               </button>
+            </div>
+            <h4>Edit</h4>
+            <div className="row gap wrap">
+              <button className="btn ghost" disabled={!canSplit} onClick={() => onSplit(s.id, playhead)}
+                title={canSplit ? "Cut this segment at the playhead" : "Move the playhead inside the segment (at least 0.05 s from its edges)"}>Split at playhead</button>
+              <button className="btn ghost" disabled={!next} onClick={() => next && onMerge([s.id, next.id])}
+                title={next ? `Merge with the next ${CATEGORY_META[s.category].label} segment (${fmtTime(next.start, true)})` : "No later segment of this category to merge with"}>Merge with next</button>
+              <button className="btn danger" onClick={() => onDelete(s.id)} title="Delete this segment; its audio returns to the default category of its stream">Delete</button>
             </div>
             <h4>Boundaries</h4>
             <div className="row gap">

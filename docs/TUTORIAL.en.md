@@ -375,6 +375,7 @@ Claude analyze, then check and listen on the timeline.
 | `get_analysis`, `get_quality_report` | Results summary & audio problems |
 | `list_audio_segments` | Segments (time, category, confidence, transcript) |
 | `update_segment_category` | Change label / times / mute a segment |
+| `add_audio_segment`, `split_audio_segment`, `merge_audio_segments`, `delete_audio_segment` | Add, cut, merge or delete segments by hand |
 | `remove_audio_category` | Choose categories to remove or use a preset |
 | `separate_audio_category` | Extract one category as a file |
 | `export_audio_stems`, `export_cleaned_audio` | Export stems / cleaned audio (+ video) |

@@ -65,6 +65,7 @@ def export_project(store: ProjectStore, project_id: str, opts: ExportOptions, ct
     steps = max(1, len(items))
     try:
         mix_wav: Path | None = None
+        mix_name: str | None = None
         for i, item in enumerate(items):
             ctx.check_cancel()
             ctx.stage(f"export:{item}", i / steps, (i + 1) / steps, f"Exporting {item}")
@@ -91,6 +92,7 @@ def export_project(store: ProjectStore, project_id: str, opts: ExportOptions, ct
                 assert mix_wav is not None
                 suffix = "cleaned" if removed else "mix"
                 name = f"{base}_{suffix}.{opts.format}"
+                mix_name = name
                 ff.encode(mix_wav, out_dir / name, opts.format)
                 files.append(name)
             elif item in CATEGORIES:
@@ -117,6 +119,18 @@ def export_project(store: ProjectStore, project_id: str, opts: ExportOptions, ct
                 # master was extracted with first_pts=0, i.e. already aligned to the container start
                 ff.mux_video(src, mix_wav, out_dir / name)
                 files.append(name)
+            elif item == "timeline":
+                # Marker timelines for editors. Media is referenced by file name; no separation needed.
+                mix_ref = mix_name or f"{base}_mix.{opts.format}"
+                (out_dir / f"{base}_markers.fcpxml").write_text(reports.fcpxml(project, mix_ref), encoding="utf-8")
+                (out_dir / f"{base}_markers.otio").write_text(reports.otio(project, mix_ref), encoding="utf-8")
+                files += [f"{base}_markers.fcpxml", f"{base}_markers.otio"]
+                for c in CATEGORIES:
+                    if any(s.category == c for s in project.segments):
+                        name = f"{base}_cuts_{c}.edl"
+                        (out_dir / name).write_text(reports.edl(project, c, f"{base}_stem_{c}.{opts.format}"),
+                                                    encoding="utf-8")
+                        files.append(name)
             elif item == "metadata":
                 (out_dir / f"{base}_segments.csv").write_text(reports.segments_csv(project), encoding="utf-8")
                 (out_dir / f"{base}_audacity_labels.txt").write_text(reports.audacity_labels(project), encoding="utf-8")
