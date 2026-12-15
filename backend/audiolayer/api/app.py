@@ -17,7 +17,7 @@ from fastapi import Body, Depends, FastAPI, File, Form, Query, Request, UploadFi
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import __version__
 from ..config import Settings, get_settings
@@ -61,9 +61,31 @@ class SegmentPatch(BaseModel):
     end: float | None = None
 
 
+class SegmentCreate(BaseModel):
+    category: Category
+    start: float
+    end: float
+    description: str = ""
+
+
+class SegmentSplit(BaseModel):
+    at: float
+
+
+class SegmentMerge(BaseModel):
+    segment_ids: list[str]
+
+
 class MixPatch(BaseModel):
     removed: list[Category] | None = None
     preset: str | None = None
+
+
+class BatchRequest(BaseModel):
+    project_ids: list[str]
+    preset: str | None = None
+    remove: list[Category] | None = None
+    export: ExportOptions = Field(default_factory=ExportOptions)
 
 
 class PreviewRequest(BaseModel):
@@ -212,6 +234,23 @@ def create_app(settings: Settings | None = None, service: AudioLayerService | No
     def patch_segment(project_id: str, segment_id: str, body: SegmentPatch, owner: Owner) -> dict[str, Any]:
         return svc.update_segment(project_id, segment_id, owner, **body.model_dump())
 
+    @app.post("/api/projects/{project_id}/segments")
+    def create_segment(project_id: str, body: SegmentCreate, owner: Owner) -> dict[str, Any]:
+        return svc.create_segment(project_id, owner, category=body.category, start=body.start, end=body.end,
+                                  description=body.description)
+
+    @app.post("/api/projects/{project_id}/segments/{segment_id}/split")
+    def split_segment(project_id: str, segment_id: str, body: SegmentSplit, owner: Owner) -> dict[str, Any]:
+        return svc.split_segment(project_id, segment_id, owner, body.at)
+
+    @app.post("/api/projects/{project_id}/segments/merge")
+    def merge_segments(project_id: str, body: SegmentMerge, owner: Owner) -> dict[str, Any]:
+        return svc.merge_segments(project_id, owner, body.segment_ids)
+
+    @app.delete("/api/projects/{project_id}/segments/{segment_id}")
+    def delete_segment(project_id: str, segment_id: str, owner: Owner) -> dict[str, Any]:
+        return svc.delete_segment(project_id, segment_id, owner)
+
     @app.post("/api/projects/{project_id}/mix")
     def set_mix(project_id: str, body: MixPatch, owner: Owner) -> dict[str, Any]:
         if body.preset:
@@ -240,6 +279,12 @@ def create_app(settings: Settings | None = None, service: AudioLayerService | No
     @app.post("/api/projects/{project_id}/export")
     def export(project_id: str, opts: ExportOptions, owner: Owner) -> dict[str, Any]:
         return svc.export(project_id, opts, owner).model_dump()
+
+    @app.post("/api/batch")
+    def batch(body: BatchRequest, owner: Owner) -> dict[str, Any]:
+        """Apply one selection + export to several analyzed projects in a single job."""
+        return svc.batch(body.project_ids, owner, preset=body.preset, remove=body.remove,
+                         opts=body.export).model_dump()
 
     # ---- jobs ------------------------------------------------------------------------------
     @app.get("/api/jobs/{job_id}")
