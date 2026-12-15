@@ -55,10 +55,14 @@ a cleaned mix, the video with replaced audio, and metadata for your editor.
   See [docs/CREATOR_PROBLEMS.md](docs/CREATOR_PROBLEMS.md).
 - **Export** – cleaned mix, five stems, original audio (WAV 48 kHz/24-bit, FLAC, MP3), video with the
   cleaned audio (video stream copied), loudness presets (−14/−16/−23 LUFS), edge fades, JSON + CSV + SRT +
-  Audacity labels, ZIP package.
+  Audacity labels, FCPXML / OpenTimelineIO marker timelines, per-category EDL cut lists, ZIP package.
+- **Manual editing** – Shift+drag on a timeline lane to add a segment the detector missed, split at the
+  playhead, merge neighbours, delete. Hand-drawn segments override detected ones where they overlap;
+  every edit is undoable and re-renders the stems.
 - **Easy use** – one-step installers, a double-click launcher, `audiolayer clean clip.mp4 --preset remove_music`
-  one-liners, `audiolayer doctor`, `audiolayer setup-claude`, and a Claude skill.
-- **Claude integration** – MCP server with 13 tools (stdio for Claude Desktop/Code; Streamable HTTP with
+  one-liners, `audiolayer batch clips/ --preset remove_music` for whole folders, `audiolayer doctor`,
+  `audiolayer setup-claude`, and a Claude skill.
+- **Claude integration** – MCP server with 17 tools (stdio for Claude Desktop/Code; Streamable HTTP with
   bearer auth for remote connectors), long-running jobs with polling and cancellation.
 - **Local-first** – all processing runs on your machine; no paid APIs; nothing is uploaded anywhere.
 
@@ -91,6 +95,18 @@ Why these, alternatives, hardware numbers and **measured** separation quality: [
 
 Requirements: **Python 3.11+**, **FFmpeg** (with `ffprobe`), **Node.js 20+** (only to build the UI),
 ~2 GB disk for Python packages + ~550 MB for model weights. A GPU is optional.
+
+### Install from PyPI
+
+Publishing is wired up in [`.github/workflows/release.yml`](.github/workflows/release.yml): the first `v*`
+tag you push builds the sdist and wheel, publishes `audiolayer-studio` to PyPI (trusted publishing) and
+attaches the files to the GitHub release. Until that first release, install from git (below).
+
+```bash
+pipx install "audiolayer-studio[cloud]"    # isolated CLI + web app, torch-free ONNX engine
+audiolayer models download                 # ~370 MB of weights
+audiolayer web
+```
 
 ### Quick install (recommended)
 
