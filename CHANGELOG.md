@@ -9,6 +9,8 @@
   moved from `<format>`, where those attributes are not allowed, to `<sequence>` as `audioRate="48k"` and
   `audioLayout="stereo"`; `<asset>` now declares `hasAudio="1"`. Final Cut Pro rejects the previous form.
   Set `AUDIOLAYER_FCPXML_DTD` to Apple's DTD to run the grammar check in the test suite.
+- **Version reporting**: `audiolayer --version`, the MCP `serverInfo` and the FastAPI app read the installed
+  distribution version instead of a hard-coded `0.2.0`, which had drifted behind `pyproject.toml`.
 
 ## v0.3.0 — 2026-12-15
 
