@@ -381,6 +381,7 @@ sama) — jadi bisa minta Claude menganalisis, lalu kamu cek dan dengarkan di ti
 | `remove_audio_category` | Pilih kategori yang dibuang atau pakai preset |
 | `separate_audio_category` | Ambil satu kategori saja sebagai file |
 | `export_audio_stems`, `export_cleaned_audio` | Export stem / audio bersih (+ video) |
+| `export_editor_timeline` | Export timeline editor (FCPXML, OpenTimelineIO, EDL per kategori) |
 | `list_projects`, `get_system_info` | Info project & model |
 
 ---

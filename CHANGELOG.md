@@ -2,6 +2,12 @@
 
 ## v0.3.1 — 2026-12-15
 
+### Added
+- **MCP tool `export_editor_timeline`**: writes the FCPXML and OpenTimelineIO marker timelines plus one EDL
+  cut list per category from Claude. The `timeline` export item was only reachable from the CLI, the REST
+  API and the web app before. The MCP server now exposes 18 tools locally (19 with `create_upload_url` in
+  remote mode).
+
 ### Fixed
 - **FCPXML export now validates against Apple's FCPXML 1.9 DTD** (checked with the DTD and with
   OpenTimelineIO's `fcpx_xml` adapter). The media file moved from an `src` attribute on `<asset>` — which

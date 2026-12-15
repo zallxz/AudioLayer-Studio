@@ -379,6 +379,7 @@ Claude analyze, then check and listen on the timeline.
 | `remove_audio_category` | Choose categories to remove or use a preset |
 | `separate_audio_category` | Extract one category as a file |
 | `export_audio_stems`, `export_cleaned_audio` | Export stems / cleaned audio (+ video) |
+| `export_editor_timeline` | Export editor timelines (FCPXML, OpenTimelineIO, per-category EDL) |
 | `list_projects`, `get_system_info` | Project & model info |
 
 ---
