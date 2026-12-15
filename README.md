@@ -23,7 +23,7 @@ a cleaned mix, the video with replaced audio, and metadata for your editor.
 >
 > ⚖️ **Licences:** the default models allow commercial use (MRX MIT, Whisper MIT, PANNs CC BY 4.0 with credit). The optional htdemucs modes do not have a clear licence — see [MODELS.md](docs/MODELS.md#licenses-and-commercial-use).
 
-> Status: working end-to-end MVP (v0.3.0). What works, what needs model downloads and what is still
+> Status: working end-to-end MVP (v0.3.1). What works, what needs model downloads and what is still
 > limited is listed explicitly in [Limitations](#limitations) and [docs/MODELS.md](docs/MODELS.md).
 
 ## Contents
@@ -100,7 +100,7 @@ Requirements: **Python 3.11+**, **FFmpeg** (with `ffprobe`), **Node.js 20+** (on
 
 Publishing is wired up in [`.github/workflows/release.yml`](.github/workflows/release.yml): every `v*` tag
 builds the sdist and wheel, publishes `audiolayer-studio` to PyPI (trusted publishing) and attaches the
-files to the GitHub release. The current release is `0.3.0`.
+files to the GitHub release. The current release is `0.3.1`.
 
 ```bash
 pipx install "audiolayer-studio[cloud]"    # isolated CLI + web app, torch-free ONNX engine
