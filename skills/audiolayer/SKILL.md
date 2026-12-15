@@ -90,7 +90,8 @@ Several wishes combine: e.g. remove music **and** mute gibberish **and** normali
 4. Fix labels the user corrects with `update_segment_category` (e.g. a "BGM" that is really an on-screen song → `music`).
 5. `remove_audio_category(project_id, preset=... | categories=[...])` → relay the returned `limitations`.
 6. `export_cleaned_audio(project_id, loudness_preset=..., include_video=true/false)` and/or
-   `export_audio_stems(project_id)` / `separate_audio_category(project_id, category)`.
+   `export_audio_stems(project_id)` / `separate_audio_category(project_id, category)` /
+   `export_editor_timeline(project_id)` (FCPXML, OpenTimelineIO and EDL cut lists for an editor).
 7. Poll the export job; give the user the file paths from `files` / `zip`.
 
 ## 5. Cloud mode — run in Claude's sandbox (nothing for the user to install)
