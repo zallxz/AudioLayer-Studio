@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **PyPI project links**: `pyproject.toml` now declares `[project.urls]` (homepage, repository, issues,
+  changelog, documentation). The PyPI page shows no project links for 0.3.1; they appear from the next release.
+
 ## v0.3.1 — 2026-12-15
 
 ### Added

@@ -43,6 +43,13 @@ audiolayer = "audiolayer.cli:main"
 audiolayer-api = "audiolayer.api.app:main"
 audiolayer-mcp = "audiolayer.mcp_server.server:main"
 
+[project.urls]
+Homepage = "https://audiolayer-studio.vercel.app"
+Repository = "https://github.com/zallxz/AudioLayer-Studio"
+Issues = "https://github.com/zallxz/AudioLayer-Studio/issues"
+Changelog = "https://github.com/zallxz/AudioLayer-Studio/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/zallxz/AudioLayer-Studio/blob/main/docs/TUTORIAL.en.md"
+
 [tool.setuptools.packages.find]
 where = ["backend"]
 
