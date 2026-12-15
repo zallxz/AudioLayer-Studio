@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.1 — 2026-12-15
+
+### Fixed
+- **FCPXML export now validates against Apple's FCPXML 1.9 DTD** (checked with the DTD and with
+  OpenTimelineIO's `fcpx_xml` adapter). The media file moved from an `src` attribute on `<asset>` — which
+  the DTD does not declare — into a `<media-rep kind="original-media">` child; the audio rate and layout
+  moved from `<format>`, where those attributes are not allowed, to `<sequence>` as `audioRate="48k"` and
+  `audioLayout="stereo"`; `<asset>` now declares `hasAudio="1"`. Final Cut Pro rejects the previous form.
+  Set `AUDIOLAYER_FCPXML_DTD` to Apple's DTD to run the grammar check in the test suite.
+
 ## v0.3.0 — 2026-12-15
 
 ### Added
