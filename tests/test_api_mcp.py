@@ -19,7 +19,8 @@ from conftest import SCENE_SCHEDULE, OracleSeparator, ScheduleClassifier, wait_j
 
 REQUIRED_TOOLS = {
     "analyze_media", "get_analysis", "list_audio_segments", "update_segment_category", "separate_audio_category",
-    "remove_audio_category", "export_audio_stems", "export_cleaned_audio", "get_processing_status", "cancel_processing",
+    "remove_audio_category", "export_audio_stems", "export_cleaned_audio", "export_editor_timeline",
+    "get_processing_status", "cancel_processing",
 }
 
 
@@ -131,6 +132,18 @@ async def _mcp_flow(service, scene_path) -> None:
         from pathlib import Path
 
         assert all(Path(f["path"]).exists() for f in st["files"])
+        tl = await c.call_tool("export_editor_timeline", {"project_id": pid})
+        assert not tl.is_error, tl.content
+        job = tl.structured_content["job_id"]
+        for _ in range(400):
+            st = (await c.call_tool("get_processing_status", {"job_id": job})).structured_content
+            if st["status"] not in ("queued", "running"):
+                break
+            await anyio.sleep(0.05)
+        assert st["status"] == "succeeded"
+        names = [Path(f["path"]).name for f in st["files"]]
+        assert any(n.endswith("_markers.fcpxml") for n in names), names
+        assert any(n.endswith("_markers.otio") for n in names), names
         sep = await c.call_tool("separate_audio_category", {"project_id": pid, "category": "sfx"})
         assert sep.structured_content["kind"] == "export"
         cancel = await c.call_tool("cancel_processing", {"job_id": "job_doesnotexist"})

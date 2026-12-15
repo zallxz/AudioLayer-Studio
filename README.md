@@ -62,7 +62,7 @@ a cleaned mix, the video with replaced audio, and metadata for your editor.
 - **Easy use** – one-step installers, a double-click launcher, `audiolayer clean clip.mp4 --preset remove_music`
   one-liners, `audiolayer batch clips/ --preset remove_music` for whole folders, `audiolayer doctor`,
   `audiolayer setup-claude`, and a Claude skill.
-- **Claude integration** – MCP server with 17 tools (stdio for Claude Desktop/Code; Streamable HTTP with
+- **Claude integration** – MCP server with 18 tools (stdio for Claude Desktop/Code; Streamable HTTP with
   bearer auth for remote connectors), long-running jobs with polling and cancellation.
 - **Local-first** – all processing runs on your machine; no paid APIs; nothing is uploaded anywhere.
 

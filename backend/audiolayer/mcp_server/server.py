@@ -33,7 +33,8 @@ log = logging.getLogger("audiolayer.mcp")
 INSTRUCTIONS = """AudioLayer Studio cleans up audio from AI-generated videos.
 Workflow: analyze_media → poll get_processing_status until succeeded → get_analysis /
 list_audio_segments → optionally update_segment_category → remove_audio_category or a
-cleanup preset → export_cleaned_audio / export_audio_stems → poll get_processing_status for
+cleanup preset → export_cleaned_audio / export_audio_stems / export_editor_timeline (FCPXML,
+OpenTimelineIO, EDL cut lists) → poll get_processing_status for
 output files. Categories: dialogue, bgm (background music), sfx, music (foreground music /
 songs), noise (hiss, hum, rumble — never intentional ambience). Long operations return a
 job_id immediately; never assume they finished. Results include confidence scores and an
@@ -305,6 +306,18 @@ def build_server(service: AudioLayerService, *, remote: bool = False) -> MCPServ
         items: list[Any] = ["mix", "metadata"] + (["video"] if include_video else [])
         opts = ExportOptions(items=items, format=format, remove=remove, loudness_preset=loudness_preset)
         return job_view(service.export(project_id, opts, owner()))
+
+    @mcp.tool(annotations=rw)
+    @_wrap
+    def export_editor_timeline(
+        project_id: str,
+        include_mix: Annotated[bool, Field(description="Also write the cleaned mix next to the timelines")] = False,
+    ) -> dict[str, Any]:
+        """Export editor timelines: an FCPXML and an OpenTimelineIO file with one marker per segment,
+        plus one CMX3600 EDL cut list per category that has segments. Returns an export job_id; poll
+        get_processing_status for the files. No audio is rendered unless include_mix is set."""
+        items: list[Any] = ["timeline"] + (["mix"] if include_mix else [])
+        return job_view(service.export(project_id, ExportOptions(items=items, format="wav", zip=False), owner()))
 
     @mcp.tool(annotations=ro)
     @_wrap

@@ -92,6 +92,7 @@ audiolayer-api --host 127.0.0.1 --port 8000 --remote-mcp   # behind Caddy/nginx 
 | `separate_audio_category` | Export one category as a full-length stem | `job_id` |
 | `export_audio_stems` | Export stems + original + metadata + ZIP | `job_id` |
 | `export_cleaned_audio` | Export the cleaned mix (+ loudness preset, + video remux) | `job_id` |
+| `export_editor_timeline` | Export FCPXML + OpenTimelineIO marker timelines and per-category EDL cut lists | `job_id` |
 | `get_quality_report` | Creator-focused problem list with fixes | — |
 | `list_projects`, `get_system_info` | Discovery | — |
 | `create_upload_url` | Remote only: single-use upload link | — |
