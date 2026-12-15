@@ -170,14 +170,17 @@ def fcpxml(project: Project, mix_ref: str) -> str:
         "<!DOCTYPE fcpxml>",
         '<fcpxml version="1.9">',
         "  <resources>",
-        f'    <format id="r1" name="FFAudioFormatRate48000" frameDuration="{frame_dur}" audioRate="48000" audioChannels="2"/>',
-        f'    <asset id="a1" name={q(mix_ref)} src={q(mix_ref)} start="0s" duration="{_rational(dur)}" '
-        'audioRate="48000" audioChannels="2" format="r1"/>',
+        f'    <format id="r1" name="FFAudioFormatRate48000" frameDuration="{frame_dur}"/>',
+        f'    <asset id="a1" name={q(mix_ref)} start="0s" duration="{_rational(dur)}" hasAudio="1" '
+        'audioRate="48000" audioChannels="2" format="r1">',
+        f'      <media-rep kind="original-media" src={q(mix_ref)}/>',
+        "    </asset>",
         "  </resources>",
         "  <library>",
         f"    <event name={q(project.name)}>",
         f"      <project name={q(project.name)}>",
-        f'        <sequence format="r1" duration="{_rational(dur)}" tcStart="0s" tcFormat="NDF">',
+        f'        <sequence format="r1" duration="{_rational(dur)}" tcStart="0s" tcFormat="NDF" '
+        'audioLayout="stereo" audioRate="48k">',
         "          <spine>",
         f'            <asset-clip ref="a1" name={q(mix_ref)} offset="0s" start="0s" duration="{_rational(dur)}" audioRole="dialogue">',
     ]
